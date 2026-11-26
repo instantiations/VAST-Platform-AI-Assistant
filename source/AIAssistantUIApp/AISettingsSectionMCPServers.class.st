@@ -59,18 +59,18 @@ AISettingsSectionMCPServers >> createServerDetails: form [
 	rightMargin := 10.
 	widgetSpacing := 5.
 
-	(transportLabel := form createLabel: nil argBlock: [ :w | w labelString: 'Transport:'; alignment: XmALIGNMENTEND ])
+	(transportLabel := form createLabel: 'transportLabel' argBlock: [ :w | w labelString: 'Transport:'; alignment: XmALIGNMENTEND ])
 		manageChild.
-	(transportComboBox := form createComboBox: nil argBlock: [ :w | w items: { AIMCPServerStdio label. AIMCPServerStreamableHTTP label } ])
+	(transportComboBox := form createComboBox: 'transportComboBox' argBlock: [ :w | w items: { AIMCPServerStdio label. AIMCPServerStreamableHTTP label } ])
 		manageChild;
 		addCallback: XmNsingleSelectionCallback
 			receiver: self
 			selector: #transportChanged:clientData:callData:
 			clientData: nil.
 
-	(nameLabel := form createLabel: nil argBlock: [ :w | w labelString: 'Name:'; alignment: XmALIGNMENTEND ])
+	(nameLabel := form createLabel: 'nameLabel' argBlock: [ :w | w labelString: 'Name:'; alignment: XmALIGNMENTEND ])
 		manageChild.
-	(nameInput := form createText: nil argBlock: nil)
+	(nameInput := form createText: 'nameInput' argBlock: nil)
 		manageChild;
 		addCallback: XmNlosingFocusCallback
 			receiver: self
@@ -81,10 +81,10 @@ AISettingsSectionMCPServers >> createServerDetails: form [
 			selector: #nameInputLosingFocusOrActivated:clientData:callData:
 			clientData: nil.
 
-	stdioForm := form createForm: nil argBlock: nil.
-	(commandLabel := stdioForm createLabel: nil argBlock: [ :w | w labelString: 'Command:'; alignment: XmALIGNMENTEND ])
+	stdioForm := form createForm: 'stdioForm' argBlock: nil.
+	(commandLabel := stdioForm createLabel: 'commandLabel' argBlock: [ :w | w labelString: 'Command:'; alignment: XmALIGNMENTEND ])
 		manageChild.
-	(commandInput := stdioForm createText: nil argBlock: nil)
+	(commandInput := stdioForm createText: 'commandInput' argBlock: nil)
 		manageChild;
 		addCallback: XmNlosingFocusCallback
 			receiver: self
@@ -94,15 +94,15 @@ AISettingsSectionMCPServers >> createServerDetails: form [
 			receiver: self
 			selector: #commandInputLosingFocusOrActivated:clientData:callData:
 			clientData: nil.
-	(serverStatusLabel := stdioForm createLabel: nil argBlock: [ :w | w labelType: XmICON ])
+	(serverStatusLabel := stdioForm createLabel: 'serverStatusLabel' argBlock: [ :w | w labelType: XmICON ])
 		manageChild.
-	(serverStderrText := stdioForm createScrolledText: 'serverOutput' argBlock: [ :w | w editMode: XmMULTILINEEDIT; wordWrap: true; setEditable: false ])
+	(serverStderrText := stdioForm createScrolledText: 'serverOutput' argBlock: [ :w | w editMode: XmMULTILINEEDIT; wordWrap: true; scrollHorizontal: false; setEditable: false ])
 		manageChild.
 
-	streamableHTTPForm := form createForm: nil argBlock: nil.
-	(urlLabel := streamableHTTPForm createLabel: nil argBlock: [ :w | w labelString: 'URL:'; alignment: XmALIGNMENTEND ])
+	streamableHTTPForm := form createForm: 'streamableHTTPForm' argBlock: nil.
+	(urlLabel := streamableHTTPForm createLabel: 'urlLabel' argBlock: [ :w | w labelString: 'URL:'; alignment: XmALIGNMENTEND ])
 		manageChild.
-	(urlInput := streamableHTTPForm createText: nil argBlock: nil)
+	(urlInput := streamableHTTPForm createText: 'urlInput' argBlock: nil)
 		manageChild;
 		addCallback: XmNlosingFocusCallback
 			receiver: self
@@ -230,7 +230,7 @@ AISettingsSectionMCPServers >> createSettingsPane: settingsForm [
 
 	| form sash serverDetailsForm |
 
-	form := settingsForm createForm: nil argBlock: nil.
+	form := settingsForm createForm: 'form' argBlock: nil.
 	(serverList := form createScrolledList: 'serverList' argBlock: [ :w | w selectionPolicy: XmSINGLESELECT ])
 		manageChild;
 		addCallback: XmNsingleSelectionCallback
@@ -241,21 +241,21 @@ AISettingsSectionMCPServers >> createSettingsPane: settingsForm [
 			receiver: self
 			selector: #serverListButtonPressed:clientData:callData:
 			clientData: nil.
-	(addServerButton := form createPushButton: nil argBlock: [ :w | w labelString: '+' ])
+	(addServerButton := form createPushButton: 'addServerButton' argBlock: [ :w | w labelString: '+' ])
 		manageChild;
 		addCallback: XmNactivateCallback
 			receiver: self
 			selector: #addServerButtonPressed:clientData:callData:
 			clientData: nil.
-	(removeServerButton := form createPushButton: nil argBlock: [ :w | w labelString: '-'])
+	(removeServerButton := form createPushButton: 'removeServerButton' argBlock: [ :w | w labelString: '-'])
 		manageChild;
 		addCallback: XmNactivateCallback
 			receiver: self
 			selector: #removeServerButtonPressed:clientData:callData:
 			clientData: nil.
-	(sash := CwSash createWidget: nil parent: form argBlock: [ :w | w orientation: XmVERTICAL ])
+	(sash := CwSash createWidget: 'sash' parent: form argBlock: [ :w | w orientation: XmVERTICAL ])
 		manageChild.
-	(serverDetailsForm := form createForm: nil argBlock: nil)
+	(serverDetailsForm := form createForm: 'serverDetailsForm' argBlock: nil)
 		manageChild.
 	self createServerDetails: serverDetailsForm.
 

@@ -199,11 +199,11 @@ AIChatTest >> testWriteFormattedOn [
 { #category : 'Not categorized' }
 AIChatTest >> waitForChatGeneration: chat [
 
-	10 timesRepeat: [
+	100 timesRepeat: [
 		chat isGenerating ifFalse: [
 			chat terminateGeneration.
 			^ self ].
-		(Delay forMilliseconds: 100) wait.
+		(Delay forMilliseconds: 10) wait.
 		[ CwAppContext default readAndDispatch ] whileTrue ].
 	chat terminateGeneration.
 	Error signal: 'Timed out while waiting for chat generation'

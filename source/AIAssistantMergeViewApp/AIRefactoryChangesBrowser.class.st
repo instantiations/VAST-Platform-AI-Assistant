@@ -18,9 +18,6 @@ Class {
 		'changesListWidget',
 		'hasCompilerError'
 	],
-	#pools : [
-		'ScintillaConstants'
-	],
 	#category : 'AIAssistantMergeViewApp'
 }
 
@@ -39,44 +36,6 @@ AIRefactoryChangesBrowser >> actualClass [
 	"Answers the class of the selected method. Nil if no method was selectd"
 
 	^selectedChange ifNotNil: [selectedChange changeClass]
-]
-
-{ #category : 'Internal',
-  #vaVisibility : 'private' }
-AIRefactoryChangesBrowser >> alignEditors [
-	"Inject empty annotations based on the padding calculated by the comparer, with a light grey background."
-	comparer ifNil: [^self].
-	
-	leftEditor annotationClearAll.
-	rightEditor annotationClearAll.
-	
-	leftEditor annotationSetVisible: ANNOTATION_STANDARD.
-	rightEditor annotationSetVisible: ANNOTATION_STANDARD.
-
-	comparer leftPaddings keysAndValuesDo: [:line :count |
-		| padding |
-		padding := WriteStream on: String new.
-		
-		"Scintilla annotations consume exactly the number of lines corresponding 
-		 to the number of newlines in the string PLUS ONE for the text itself.
-		 Therefore, to consume N lines of padding, the string must contain exactly 
-		 N - 1 newlines!"
-		1 to: (count - 1 max: 0) do: [:i | padding nextPut: Character lf].
-		padding nextPut: $ .
-		
-		leftEditor annotationSetText: (line - 1 max: 0) text: padding contents.
-		leftEditor annotationSetStyle: (line - 1 max: 0) style: self paddingStyle.
-	].
-
-	comparer rightPaddings keysAndValuesDo: [:line :count |
-		| padding |
-		padding := WriteStream on: String new.
-		1 to: (count - 1 max: 0) do: [:i | padding nextPut: Character lf].
-		padding nextPut: $ .
-		
-		rightEditor annotationSetText: (line - 1 max: 0) text: padding contents.
-		rightEditor annotationSetStyle: (line - 1 max: 0) style: self paddingStyle.
-	].
 ]
 
 { #category : 'Actions' }
@@ -209,15 +168,15 @@ AIRefactoryChangesBrowser >> compilerError: error [
 		ifFalse: [ '' ].
 		
 	prefix := categoryComment , (source copyFrom: 1 to: (((error startPosition - 1) min: source size) max: 0)).
-	filteredPrefix := EmTextCompatibilityFilter sourceFilter endOfLineSequence: String cr; filter: prefix.	
+	filteredPrefix := EmTextCompatibilityFilter sourceFilter endOfLineSequence: String lf; filter: prefix.	
 	errorPos := filteredPrefix size.
 	
-	rightEditor setReadonly: false.
+	rightEditor editable: true.
 	rightEditor
 		setInputFocus;
 		insertAndShow: errorPos value: error message;
 		setSelection: errorPos @ (errorPos + error message size).
-	rightEditor setReadonly: true
+	rightEditor editable: false
 ]
 
 { #category : 'Internal' }
@@ -225,17 +184,29 @@ AIRefactoryChangesBrowser >> createDiffRegionUnder: aTopWidget [
 	| sash mergeButton cancelButton discardButton showOnlyLastChangesCheckbox topAttachment |
 	sash := self newSash: XmVERTICAL.
 
-	leftEditor := (StsScintillaEditor
-		createWidget: 'leftEditor'
-		parent: self defaultWidgetParent
-		argBlock: [:w | self stsSetFontListFor: w]) manageChild.
+	leftEditor := (self defaultWidgetParent
+		stsCreateScrolledColorTextWidget: 'leftEditor'
+		argBlock: [:w |
+			self stsSetFontListFor: w.
+			w
+				owner: self;
+				editMode: XmMULTILINEEDIT;
+				scrollHorizontal: true;
+				wordWrap: false;
+				tabSpacing: EmTextCompatibilityFilter tabSize]) manageChild.
 	leftEditor menu: self textMenu owner: self.
 	self addTargetTextWidgetCallbacks: leftEditor.
 
-	rightEditor := (StsScintillaEditor
-		createWidget: 'rightEditor'
-		parent: self defaultWidgetParent
-		argBlock: [:w | self stsSetFontListFor: w]) manageChild.
+	rightEditor := (self defaultWidgetParent
+		stsCreateScrolledColorTextWidget: 'rightEditor'
+		argBlock: [:w |
+			self stsSetFontListFor: w.
+			w
+				owner: self;
+				editMode: XmMULTILINEEDIT;
+				scrollHorizontal: true;
+				wordWrap: false;
+				tabSpacing: EmTextCompatibilityFilter tabSize]) manageChild.
 	rightEditor menu: self textMenu2 owner: self.
 	self addTargetTextWidgetCallbacks: rightEditor.
 
@@ -243,42 +214,46 @@ AIRefactoryChangesBrowser >> createDiffRegionUnder: aTopWidget [
 		createPushButton: 'Merge'
 		argBlock: [ :w |
 			w
-				labelString: 'Merge';
-				addCallback: XmNactivateCallback
-					receiver: self
-					selector: #merge
-					clientData: nil]) manageChild.
+				labelString: 'Merge'])
+		addCallback: XmNactivateCallback
+			receiver: self
+			selector: #merge
+			clientData: nil;
+		manageChild.
 
 	cancelButton := (self defaultWidgetParent
 		createPushButton: 'Cancel'
 		argBlock: [ :w |
 			w
-				labelString: 'Cancel';
-				addCallback: XmNactivateCallback
-					receiver: self
-					selector: #cancel
-					clientData: nil]) manageChild.
+				labelString: 'Cancel'])
+		addCallback: XmNactivateCallback
+			receiver: self
+			selector: #cancel
+			clientData: nil;
+		manageChild.
 
 	discardButton := (self defaultWidgetParent
 		createPushButton: 'Discard'
 		argBlock: [ :w |
 			w
-				labelString: 'Discard';
-				addCallback: XmNactivateCallback
-					receiver: self
-					selector: #discard
-					clientData: nil]) manageChild.
+				labelString: 'Discard'])
+		addCallback: XmNactivateCallback
+			receiver: self
+			selector: #discard
+			clientData: nil;
+		manageChild.
 
 	showOnlyLastChangesCheckbox := (self defaultWidgetParent
 		createToggleButton: 'showOnlyLastChanges'
 		argBlock: [ :w |
 			w
 				labelString: 'Show only last changes';
-				set: showOnlyLastChanges;
-				addCallback: XmNvalueChangedCallback
-					receiver: self
-					selector: #showOnlyLastChangesChanged:clientData:callData:
-					clientData: nil]) manageChild.
+				set: showOnlyLastChanges])
+		addCallback: XmNvalueChangedCallback
+			receiver: self
+			selector: #showOnlyLastChangesChanged:clientData:callData:
+			clientData: nil;
+		manageChild.
 
 	topAttachment := aTopWidget ifNil: [ XmATTACHFORM ] ifNotNil: [ XmATTACHWIDGET ].
 
@@ -291,7 +266,7 @@ AIRefactoryChangesBrowser >> createDiffRegionUnder: aTopWidget [
 			bottomAttachment: XmATTACHFORM;
 			bottomOffset: 35].
 
-	leftEditor setValuesBlock: [:w |
+	leftEditor parent setValuesBlock: [:w |
 		w
 			topAttachment: topAttachment;
 			topWidget: aTopWidget;
@@ -301,7 +276,7 @@ AIRefactoryChangesBrowser >> createDiffRegionUnder: aTopWidget [
 			bottomAttachment: XmATTACHFORM;
 			bottomOffset: 35].
 
-	rightEditor setValuesBlock: [:w |
+	rightEditor parent setValuesBlock: [:w |
 		w
 			topAttachment: topAttachment;
 			topWidget: aTopWidget;
@@ -523,12 +498,9 @@ AIRefactoryChangesBrowser >> editApplication [
 { #category : 'Internal',
   #vaVisibility : 'private' }
 AIRefactoryChangesBrowser >> highlightAllDifferences [
-	"Highlight all unequal runs in red/green (full line) and red/green (characters)."
-	
-	"Indicator 0 is Red (Removed characters), Indicator 1 is Green (Added characters)"
-	leftEditor indicatorSetCurrent: 0.
-	rightEditor indicatorSetCurrent: 1.
-	
+
+	| firstLeftPos firstRightPos |
+
 	"1. Apply background styles to full lines"
 	comparer unEqualRuns do: [:runLines | 	| runChars |
 		runChars := comparer convertRunToCharacterLocations: runLines.
@@ -536,17 +508,12 @@ AIRefactoryChangesBrowser >> highlightAllDifferences [
 		self markerRange: (runChars at: 1) x to: (runChars at: 2) x on: leftEditor markerNumber: 1.
 		"Right Editor (Added lines -> Marker 2 Light Green)"
 		self markerRange: (runChars at: 1) y to: (runChars at: 2) y on: rightEditor markerNumber: 2.
+		firstLeftPos ifNil: [firstLeftPos := ((runChars at: 1) x - 1) max: 0].
+		firstRightPos ifNil: [firstRightPos := ((runChars at: 1) y - 1) max: 0].
 	].
 
-	"2. Apply Red indicator to removed characters"
-	comparer deletedCharRuns do: [:charRuns | 
-		self indicatorRange: (charRuns at: 1) x to: (charRuns at: 2) x on: leftEditor.
-	].
-
-	"3. Apply Green indicator to added characters"
-	comparer insertedCharRuns do: [:charRuns | 
-		self indicatorRange: (charRuns at: 1) y to: (charRuns at: 2) y on: rightEditor.
-	].
+	firstLeftPos ifNotNil: [leftEditor showPosition: firstLeftPos].
+	firstRightPos ifNotNil: [rightEditor showPosition: firstRightPos].
 ]
 
 { #category : 'Internal',
@@ -571,18 +538,6 @@ AIRefactoryChangesBrowser >> includeFileMenu [
 	^ false
 ]
 
-{ #category : 'Internal',
-  #vaVisibility : 'private' }
-AIRefactoryChangesBrowser >> indicatorRange: startChar to: endChar on: editor [
-	"Apply the currently selected indicator to the character range."
-	| start len |
-	start := (startChar - 1) max: 0.
-	len := (endChar - startChar) max: 0.
-	len > 0 ifTrue: [
-		editor indicatorFillRange: start fillLength: len.
-	].
-]
-
 { #category : 'Initialization' }
 AIRefactoryChangesBrowser >> initializeAfterRealize [
 	"The widgets are now fully created. Populate them with initial data."
@@ -590,17 +545,8 @@ AIRefactoryChangesBrowser >> initializeAfterRealize [
 	| spt |
 	super initializeAfterRealize.
 
-	"Apply Smalltalk syntax highlighting first"
-	leftEditor lexerSmalltalk.
-	rightEditor lexerSmalltalk.
-	
-	"Configure Scintilla editors exactly like standard code editors do"
-	leftEditor stsConfigureAfterCreationFor: self grabFocus: false.
-	rightEditor stsConfigureAfterCreationFor: self grabFocus: false.
-	
-	"Ensure horizontal scroll width adjusts to the longest visible line"
-	leftEditor setScrollWidthTracking: 1.
-	rightEditor setScrollWidthTracking: 1.
+	leftEditor stsConfigureAfterCreationFor: self.
+	rightEditor stsConfigureAfterCreationFor: self.
 
 	"Inject code assist"
 	spt := Smalltalk classAt: #StsPowerTools ifAbsent: [nil].
@@ -633,15 +579,6 @@ AIRefactoryChangesBrowser >> initializeComparer [
 		string2: rightEditor getString;
 		compare;
 		yourself.
-]
-
-{ #category : 'Initialization',
-  #vaVisibility : 'private' }
-AIRefactoryChangesBrowser >> initializeStyles [
-	self setupStylesFor: leftEditor.
-	self setupStylesFor: rightEditor.
-	self setupIndicatorsFor: leftEditor.
-	self setupIndicatorsFor: rightEditor.
 ]
 
 { #category : 'Initialization',
@@ -686,16 +623,12 @@ AIRefactoryChangesBrowser >> isOneMethodSelected [
 { #category : 'Internal',
   #vaVisibility : 'private' }
 AIRefactoryChangesBrowser >> markerRange: startChar to: endChar on: editor markerNumber: markerNumber [
-	"Add a line marker to the lines covering the character range."
-	| startLine endLine len start |
-	start := (startChar - 1) max: 0.
-	len := (endChar - startChar) max: 0.
-	len > 0 ifTrue: [
-		startLine := editor lineFromPosition: start.
-		endLine := editor lineFromPosition: start + len - 1.
-		startLine to: endLine do: [:line |
-			editor markerAdd: line markerNumber: markerNumber
-		].
+
+	| start end |
+	start := ((startChar - 1) max: 0) min: editor getLastPosition.
+	end := ((endChar - 1) max: 0) min: editor getLastPosition.
+	end > start ifTrue: [
+		editor setHighlight: start @ end mode: XmHIGHLIGHTSELECTED.
 	].
 ]
 
@@ -900,30 +833,6 @@ AIRefactoryChangesBrowser >> restoreSelection: previousSelection in: listWidget 
 
 { #category : 'Internal',
   #vaVisibility : 'private' }
-AIRefactoryChangesBrowser >> scNotification: aWidget clientData: anObject callData: aCallData [
-	"Callback to synchronize scrolling between the two editors."
-	| sourceEditor targetEditor firstLine xOffset |
-	isScrolling == true ifTrue: [^self]. "Prevent infinite loop"
-
-	aCallData code = SCN_UPDATEUI
-		ifTrue:
-			[isScrolling := true.
-			sourceEditor := aWidget.
-			targetEditor := sourceEditor == leftEditor ifTrue: [rightEditor] ifFalse: [leftEditor].
-
-			firstLine := sourceEditor getFirstVisibleLine.
-			firstLine ~= targetEditor getFirstVisibleLine ifTrue: [
-				targetEditor setFirstVisibleLine: firstLine ].
-			
-			xOffset := sourceEditor getXOffset.
-			xOffset ~= targetEditor getXOffset ifTrue: [
-				targetEditor setXOffset: xOffset ].
-
-			isScrolling := false]
-]
-
-{ #category : 'Internal',
-  #vaVisibility : 'private' }
 AIRefactoryChangesBrowser >> selectedClass [
 
 	^self actualClass
@@ -950,45 +859,6 @@ AIRefactoryChangesBrowser >> selectedMethod [
 AIRefactoryChangesBrowser >> selectedMethods [
 
 	^self selectedMethod ifNotNil: [:m | Array with: m] ifNil: [#()]
-]
-
-{ #category : 'Initialization',
-  #vaVisibility : 'private' }
-AIRefactoryChangesBrowser >> setupIndicatorsFor: anEditor [
-	"Configure indicator 0 (red) for removed characters and 1 (green) for added characters."
-
-	"Configure Indicator 0: Removed (Red)"
-	anEditor indicatorSetStyle: 0 style: INDIC_STRAIGHTBOX. 
-	anEditor indicatorSetFore: 0 color: 16r0000FF. "BBGGRR"
-	anEditor indicatorSetAlpha: 0 alpha: 60. 
-	anEditor indicatorSetOutlineAlpha: 0 alpha: 100. 
-	anEditor indicatorSetUnder: 0 under: 1.
-
-	"Configure Indicator 1: Added (Green)"
-	anEditor indicatorSetStyle: 1 style: INDIC_STRAIGHTBOX. 
-	anEditor indicatorSetFore: 1 color: 16r00AA00. "BBGGRR - slightly darker green"
-	anEditor indicatorSetAlpha: 1 alpha: 60. 
-	anEditor indicatorSetOutlineAlpha: 1 alpha: 100. 
-	anEditor indicatorSetUnder: 1 under: 1.
-]
-
-{ #category : 'Initialization',
-  #vaVisibility : 'private' }
-AIRefactoryChangesBrowser >> setupStylesFor: anEditor [
-	"Configure styles for diff lines and light grey padding backgrounds."
-
-	"Marker 1 (Light Red) for Left Editor (Removed)"
-	anEditor markerDefine: 1 markerSymbol: SC_MARK_BACKGROUND. 
-	anEditor markerSetBack: 1 colour: 16rEAEAFE. "BBGGRR format"
-
-	"Marker 2 (Light Green) for Right Editor (Added)"
-	anEditor markerDefine: 2 markerSymbol: SC_MARK_BACKGROUND. 
-	anEditor markerSetBack: 2 colour: 16rDDF0E6. "BBGGRR format"
-		
-	"Style for Padding lines (Very Light Grey)"
-	anEditor 
-		styleSetBack: self paddingStyle color: 16rF5F5F5; "BBGGRR format"
-		styleSetEolFilled: self paddingStyle value: true.
 ]
 
 { #category : 'Internal',
@@ -1167,7 +1037,6 @@ AIRefactoryChangesBrowser >> stsUpdateStyling [
 			ifFalse: [
 				aTextWidget stsUpdateStylingFor: self.
 				aTextWidget isDestroyed ifFalse: [aTextWidget redraw]]].
-	self initializeStyles
 ]
 
 { #category : 'Accessing' }
@@ -1183,36 +1052,26 @@ AIRefactoryChangesBrowser >> textMenu2 [
 AIRefactoryChangesBrowser >> updateDiffViewLeft: leftString1 right: rightString1 [
 	| lString rString |
 
-	"Clear previous styling so the lexer can take over correctly"
-	leftEditor clearDocumentStyle.
-	rightEditor clearDocumentStyle.
-	
-	"Reset scroll width to 1 so tracking can scale it to the exact text width"
-	leftEditor setScrollWidth: 1.
-	rightEditor setScrollWidth: 1.
-
 	lString := leftString1 ifNil: [''] ifNotNil: [leftString1 asString].
 	rString := rightString1 ifNil: [''] ifNotNil: [rightString1 asString].
 
-	lString := lString copyReplaceAll: String crlf with: String cr.
-	lString := lString copyReplaceAll: String lf with: String cr.
-	
-	rString := rString copyReplaceAll: String crlf with: String cr.
-	rString := rString copyReplaceAll: String lf with: String cr.
+	lString := lString copyReplaceAll: String crlf with: String lf.
+	lString := lString copyReplaceAll: String cr with: String lf.
+
+	rString := rString copyReplaceAll: String crlf with: String lf.
+	rString := rString copyReplaceAll: String cr with: String lf.
 
 	"Set strings"
-	leftEditor setReadonly: false; setText: lString.
-	rightEditor setReadonly: false; setText: rString.
+	leftEditor editable: true; setString: lString.
+	rightEditor editable: true; setString: rString.
 
 	"Do the comparison and apply marker styling"
 	self initializeComparer.
-	self initializeStyles.
 	self highlightAllDifferences.
-	self alignEditors.
 	
 	"Make editors read-only"
-	leftEditor setReadonly: true.
-	rightEditor setReadonly: true
+	leftEditor editable: false.
+	rightEditor editable: false
 ]
 
 { #category : 'Internal',

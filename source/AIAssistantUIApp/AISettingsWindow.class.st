@@ -10,6 +10,12 @@ Class {
 	#category : 'AIAssistantUIApp'
 }
 
+{ #category : 'Not categorized' }
+AISettingsWindow class >> desiredWindowSize [
+
+	^ self windowRatio * (130 @ 40)
+]
+
 { #category : 'Initialization' }
 AISettingsWindow >> closeWindow [
 	"Deny close if any of the sections object"

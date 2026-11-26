@@ -68,7 +68,6 @@ AIChatTextBlockCode >> openWorkspace [
 		userLabel: 'AI Assistant Workspace';
 		open;
 		nextPutAll: self code.
-	workspace textWidget codeAssistant updateActiveProvider: self codeAssistProvider
 ]
 
 { #category : 'Widget Event Handling' }

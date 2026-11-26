@@ -324,7 +324,8 @@ AISettingsSectionProviders >> createProviderDetails: providerDetails [
 			leftOffset: (rightMargin + buttonWidth) negated;
 			rightAttachment: XmATTACHFORM;
 			rightOffset: rightMargin;
-			bottomAttachment: XmATTACHFORM]
+			bottomAttachment: XmATTACHFORM];
+		manageChild
 
 
 
@@ -608,6 +609,7 @@ AISettingsSectionProviders >> providerDetailsClear [
 	self noCallback: apiKeyInput during: [:w | w setString: ''].
 	modelList items: #().
 	registerButton manageChild.
+	modelList parent bottomWidget: registerButton.
 	updateButton unmanageChild.
 	self detailsChanged
 ]
@@ -628,8 +630,9 @@ AISettingsSectionProviders >> providerDetailsUpdate [
 	self noCallback: urlInput during: [:w | w setString: currentProvider baseUrl printString].
 	self noCallback: apiKeyInput during: [:w | w setString: (currentProvider apiKey ifNil: [''])].
 	modelList items: (currentProvider models collect: [:each | each name]).
-	registerButton unmanageChild.
 	updateButton manageChild.
+	modelList parent bottomWidget: updateButton.
+	registerButton unmanageChild.
 	self detailsChanged
 ]
 

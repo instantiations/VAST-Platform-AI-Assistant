@@ -63,7 +63,7 @@ AIChatTextBlockListItem >> lineWithoutStartMarker: line [
 { #category : 'Accessing' }
 AIChatTextBlockListItem >> markerString [
 
-	^ UnicodeString value: '\u{2022}'
+	^ String with: (Character value: 1)
 ]
 
 { #category : 'Parsing' }

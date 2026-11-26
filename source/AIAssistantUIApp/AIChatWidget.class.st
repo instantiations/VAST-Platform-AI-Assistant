@@ -95,7 +95,7 @@ AIChatWidget >> codeElementReferencingClassNameColor [
 { #category : 'Not categorized' }
 AIChatWidget >> createPrimaryWidget: name parent: parent argBlock: argBlock [
 
-	^ parent createScrolledWindow: name , 'ScrolledWindow' argBlock: [ :w | w clipBackgroundColor: Color white. argBlock value: w ]
+	^ parent createScrolledWindow: name , 'ScrolledWindow' argBlock: argBlock
 ]
 
 { #category : 'Not categorized' }
@@ -635,7 +635,12 @@ AIChatWidget >> drawTextString: textString dc: dc [
 		ifTrue: [ dc textItalicized ifTrue: [ fontStyles boldItalic ] ifFalse: [ fontStyles bold ] ]
 		ifFalse: [ dc textItalicized ifTrue: [ fontStyles italic ] ifFalse: [ fontStyles normal ] ]).
 	textString layout ifNil: [
-		textString layout: (self layOutString: textString string dc: dc) ].
+		| convertedTextString |
+		convertedTextString := textString string isSBString ifTrue: [ textString string ] ifFalse: [
+			EsAbstractCodePageConverter current convert: textString string asUtf8Bytes asString
+				fromCodePage: EsAbstractCodePageConverter utf8CodePage toCodePage: EsAbstractCodePageConverter current codePage
+				bufferSize: nil policy: EsCodePageConversionPolicy new ].
+		textString layout: (self layOutString: convertedTextString dc: dc) ].
 	^ self drawStringLayout: textString layout dc: dc
 ]
 
@@ -698,7 +703,7 @@ AIChatWidget >> drawingAreaExposed: ignored clientData: clientData callData: cal
 
 	(dc := AIChatWidgetDrawingContext new)
 		scale: (DPIScaler getDeviceScaleFactor: drawingArea window autoScaleContext) normalized;
-		pixmap: (drawingArea window createChatWidgetPixmap: ((DPIScaler autoScaleUp: drawingArea width drawable: drawingArea window) max:
+		pixmap: (drawingArea window createPixmap: ((DPIScaler autoScaleUp: drawingArea width drawable: drawingArea window) max:
 				((DPIScaler autoScaleUp: callData event x drawable: drawingArea window) + (DPIScaler autoScaleUp: callData event width drawable: drawingArea window)))
 			height: (DPIScaler autoScaleUp: callData event height drawable: drawingArea window) depth: drawingArea window depth);
 		gc: (dc pixmap createGC: CgConstants::None values: nil);
@@ -938,6 +943,7 @@ AIChatWidget >> scrolledWindowExposedOrResized: scrolledWindow clientData: clien
 	chat resetTextSegmentLayout.
 	selectionStartPoint := nil.
 	selectionEndPoint := nil.
+	drawingArea redraw.
 ]
 
 { #category : 'Not categorized' }
@@ -976,9 +982,15 @@ AIChatWidget >> selectionScrollTimeoutElapsed: clientData [
 ]
 
 { #category : 'Not categorized' }
+AIChatWidget >> setDrawingAreaBackgroundPixmapNull [
+
+	drawingArea display handle xSetWindowBackgroundPixmap: drawingArea window handle backgroundPixmap: OSPixmap null
+]
+
+{ #category : 'Not categorized' }
 AIChatWidget >> toggleIndicatorExpanded: isExpanded [
 
-	^ UnicodeString value: (isExpanded ifTrue: [ 16r23F7 ] ifFalse: [ 16r23F5 ])
+	^ String with: (Character value: (isExpanded ifTrue: [ 16rAC ] ifFalse: [ 16r2D ]))
 ]
 
 { #category : 'Not categorized' }

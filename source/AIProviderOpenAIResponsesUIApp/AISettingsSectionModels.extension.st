@@ -86,7 +86,7 @@ AISettingsSectionModels >> createResponsesModelDetailsOn: modelDetailsSpecific [
 	reasoningEffortCombo
 		setValuesBlock: [:w |
 			w
-				leftAttachment: XmATTACHFORM;
+				leftAttachment: XmATTACHPOSITION;
 				leftPosition: inputPosition;
 				topAttachment: XmATTACHFORM;
 				rightAttachment: XmATTACHFORM;
@@ -110,7 +110,7 @@ AISettingsSectionModels >> createResponsesModelDetailsOn: modelDetailsSpecific [
 	reasoningSummaryCombo
 		setValuesBlock: [:w |
 			w
-				leftAttachment: XmATTACHFORM;
+				leftAttachment: XmATTACHPOSITION;
 				leftPosition: inputPosition;
 				topAttachment: XmATTACHWIDGET;
 				topWidget: reasoningEffortCombo;
@@ -135,7 +135,7 @@ AISettingsSectionModels >> createResponsesModelDetailsOn: modelDetailsSpecific [
 	temperatureInput
 		setValuesBlock: [:w |
 			w
-				leftAttachment: XmATTACHFORM;
+				leftAttachment: XmATTACHPOSITION;
 				leftPosition: inputPosition;
 				topAttachment: XmATTACHWIDGET;
 				topWidget: reasoningSummaryCombo;
@@ -160,7 +160,7 @@ AISettingsSectionModels >> createResponsesModelDetailsOn: modelDetailsSpecific [
 	top_pInput
 		setValuesBlock: [:w |
 			w
-				leftAttachment: XmATTACHFORM;
+				leftAttachment: XmATTACHPOSITION;
 				leftPosition: inputPosition;
 				topAttachment: XmATTACHWIDGET;
 				topWidget: temperatureInput;

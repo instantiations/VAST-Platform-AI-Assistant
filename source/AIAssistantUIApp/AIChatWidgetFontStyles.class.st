@@ -21,12 +21,12 @@ AIChatWidgetFontStyles class >> size: fontSize monospaced: useMonospacedFonts [
 
 	| fontNameTemplate fontFamily additionalInfo fontSpacing fontStructs |
 
-	fontNameTemplate := '-microsoft-%1-%2-%3-normal-%4-*-%5-*-*-%6-*-iso8859-1'.
-	fontFamily := useMonospacedFonts ifTrue: [ 'consolas' ] ifFalse: [ 'segoe ui' ].
-	additionalInfo := useMonospacedFonts ifTrue: [ '' ] ifFalse: [ 'sans serif' ].
-	fontSpacing := useMonospacedFonts ifTrue: [ 'm' ] ifFalse: [ 'p' ].
-	fontStructs := #('medium' 'bold') collect: [ :fontWeight | #('r' 'i') collect: [ :fontSlant |
-		CgDisplay default loadQueryFont: (fontNameTemplate bindWith: fontFamily with: fontWeight with: fontSlant with: additionalInfo with: fontSize with: fontSpacing) ] ].
+	fontNameTemplate := '-misc-%1-%2-%3-semicondensed-%4-*-%5-*-*-%6-*-iso8859-1'.
+	fontFamily := useMonospacedFonts ifTrue: [ 'fixed' ] ifFalse: [ 'fixed' ].
+	additionalInfo := useMonospacedFonts ifTrue: [ '' ] ifFalse: [ '' ].
+	fontSpacing := useMonospacedFonts ifTrue: [ 'c' ] ifFalse: [ 'c' ].
+	fontStructs := #('medium' 'bold') collect: [ :fontWeight | #('r' 'o') collect: [ :fontSlant |
+		CgDisplay default loadQueryFont: (fontNameTemplate bindWith: fontFamily with: fontWeight with: (fontWeight = 'bold' ifTrue: [ 'r' ] ifFalse: [ fontSlant ]) with: additionalInfo with: fontSize with: fontSpacing) ] ].
 	^ self normal: fontStructs first first bold: fontStructs second first italic: fontStructs first second boldItalic: fontStructs second second
 ]
 

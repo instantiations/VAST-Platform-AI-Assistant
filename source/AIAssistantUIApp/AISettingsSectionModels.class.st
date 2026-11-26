@@ -63,8 +63,9 @@ AISettingsSectionModels >> allDetailsClear [
 	modelNameCombo items: #(); sensitive: false.
 	self modelDetailsClear.
 	
-	updateButton unmanageChild.
 	registerButton manageChild.
+	specificModelDetailsPane bottomWidget: registerButton.
+	updateButton unmanageChild.
 ]
 
 { #category : 'Initialization' }
@@ -508,8 +509,9 @@ AISettingsSectionModels >> modelChanged: a clientData: clientData callData: call
 	currentModel := selectedModel copy.
 	currentProvider := currentModel provider.
 
-	registerButton unmanageChild.
 	updateButton manageChild.
+	specificModelDetailsPane bottomWidget: updateButton.
+	registerButton unmanageChild.
 
 	newButton sensitive: true.
 	unregisterButton sensitive: true.

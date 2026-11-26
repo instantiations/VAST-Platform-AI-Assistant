@@ -21,19 +21,19 @@ AISettingsSectionSystemInstruction >> createSettingsPane: settingsForm [
 
 	| form radioBox |
 
-	form := settingsForm createForm: nil argBlock: nil.
+	form := settingsForm createForm: 'form' argBlock: nil.
 
-	(radioBox := form createRadioBox: nil argBlock: [ :w | w orientation: XmHORIZONTAL ])
+	(radioBox := form createRadioBox: 'radioBox' argBlock: [ :w | w orientation: XmHORIZONTAL ])
 		manageChild.
-	(radioButtonDefault := radioBox createToggleButton: nil argBlock: [ :w | w labelString: 'Default' ])
+	(radioButtonDefault := radioBox createToggleButton: 'radioButtonDefault' argBlock: [ :w | w labelString: 'Default' ])
 		manageChild.
-	(radioButtonCustom := radioBox createToggleButton: nil argBlock: [ :w | w labelString: 'Custom' ])
+	(radioButtonCustom := radioBox createToggleButton: 'radioButtonCustom' argBlock: [ :w | w labelString: 'Custom' ])
 		manageChild;
 		addCallback: XmNvalueChangedCallback
 			receiver: self
 			selector: #radioButtonCustomValueChanged:clientData:callData:
 			clientData: nil.
-	(text := form createScrolledText: 'text' argBlock: [ :w | w editMode: XmMULTILINEEDIT; wordWrap: true ])
+	(text := form createScrolledText: 'text' argBlock: [ :w | w editMode: XmMULTILINEEDIT; wordWrap: true; scrollHorizontal: false ])
 		manageChild;
 		addCallback: XmNlosingFocusCallback
 			receiver: self

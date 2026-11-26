@@ -37,8 +37,7 @@ AIAssistantUIApp class >> addToTranscriptToolbar [
 	StsPowerTools commandNameMap at: #stsAIAssistant put: 'AI Assistant'.
 	toolBar := StsPowerTools toolBarDefinitionFor: Transcript class name ifAbsent: [ StsPowerTools toolBars at: Transcript class name put: Transcript stsDefaultToolBar ].
 	(toolBar includes: #stsAIAssistant) ifFalse: [
-		toolBar add: #space; add: #stsAIAssistant.
-		self updateTranscriptToolbar ].
+		toolBar add: #space; add: #stsAIAssistant ].
 ]
 
 { #category : 'Internal' }
@@ -51,8 +50,7 @@ AIAssistantUIApp class >> addToWorkspaceToolbar [
 		toolBarDefinitionFor: #StsWorkspace
 		ifAbsent: [ StsPowerTools toolBars at: #StsWorkspace put: StsWorkspace basicNew stsDefaultToolBar ].
 	(toolBar includes: #shareWithAIAssistant) ifFalse: [
-		toolBar add: #space; add: #shareWithAIAssistant.
-		self updateWorkspaceToolbars ]
+		toolBar add: #space; add: #shareWithAIAssistant ]
 ]
 
 { #category : 'Internal' }
@@ -118,8 +116,7 @@ AIAssistantUIApp class >> removeFromTranscriptToolbar [
 		index ~= 0 ifTrue: [
 			toolBar removeAtIndex: index. 
 			(index = (toolBar size + 1) and: [ index > 1 and: [ (toolBar at: index - 1) = #space ] ]) ifTrue: [
-				toolBar removeAtIndex: index - 1 ].
-			self updateTranscriptToolbar ] ].
+				toolBar removeAtIndex: index - 1 ] ] ].
 	StsPowerTools commandNameMap removeKey: #stsAIAssistant ifAbsent: [ ].
 ]
 
@@ -132,8 +129,7 @@ AIAssistantUIApp class >> removeFromWorkspaceToolbar [
 		index ~= 0 ifTrue: [
 			toolBar removeAtIndex: index.
 			(index > 1 and: [ (toolBar at: index - 1) = #space ]) ifTrue: [
-				toolBar removeAtIndex: index - 1 ].
-			self updateWorkspaceToolbars ] ].
+				toolBar removeAtIndex: index - 1 ] ] ].
 	StsPowerTools commandNameMap removeKey: #shareWithAIAssistant ifAbsent: [ ]
 ]
 

@@ -197,11 +197,11 @@ AIChatWindow >> createWorkRegion [
 				add: #stsImplementors label: [ self stsImplementorsLabelFor: selectedType ] enable: [ notSymbol ] visible: [ unknown not ] for: self;
 				yourself)
 			owner: self.
-	(inputWidget := AIChatWindowScintillaEditor createWidget: 'text' parent: self defaultWidgetParent
+	(inputWidget := self defaultWidgetParent createScrolledText: 'text'
 		argBlock: [ :w |
-			self stsSetFontListFor: w.
 			w wordWrap: true;
-				scrollHorizontal: false ])
+				scrollHorizontal: false;
+				editMode: XmMULTILINEEDIT ])
 		manageChild;
 		addEventHandler: KeyPressMask
 			receiver: self
@@ -209,7 +209,7 @@ AIChatWindow >> createWorkRegion [
 			clientData: nil.
 	self addTargetTextWidgetCallbacks: inputWidget.
 
-	(buttonForm := self defaultWidgetParent createForm: nil argBlock: nil)
+	(buttonForm := self defaultWidgetParent createForm: 'buttonForm' argBlock: nil)
 		manageChild.
 	(buttonWidget :=
 		buttonForm
@@ -223,7 +223,7 @@ AIChatWindow >> createWorkRegion [
 			receiver: self
 			selector: #pushedButton:clientData:callData:
 			clientData: nil.
-	statusLine := self addOSInformationLine: buttonForm.
+	statusLine := self newLabelWidget: #statusLineText.
 
 	chatWidget setValuesBlock: [:w |
 		w
@@ -240,7 +240,7 @@ AIChatWindow >> createWorkRegion [
 			topPosition: 75;
 			borderWidth: 0;
 			bottomLimitWidget: statusLine].
-	inputWidget setValuesBlock: [:w |
+	inputWidget parent setValuesBlock: [:w |
 		w
 			topAttachment: XmATTACHWIDGET;
 			topWidget: sash;
@@ -248,6 +248,15 @@ AIChatWindow >> createWorkRegion [
 			bottomAttachment: XmATTACHWIDGET;
 			bottomWidget: statusLine;
 			rightAttachment: XmATTACHFORM].
+	statusLine setValuesBlock: [:w |
+		w
+			topAttachment: XmATTACHOPPOSITEFORM;
+			topOffset: 0 - EtWindow lineHeight - 5;
+			leftAttachment: XmATTACHWIDGET;
+			leftWidget: buttonForm;
+			bottomAttachment: XmATTACHFORM;
+			rightAttachment: XmATTACHFORM;
+			borderWidth: 1].
 	buttonForm setValuesBlock: [:w |
 		w
 			topAttachment: XmATTACHOPPOSITEFORM;
@@ -275,15 +284,9 @@ AIChatWindow >> createWorkRegion [
 AIChatWindow >> initializeAfterRealize [
 
 	super initializeAfterRealize.
-	inputWidget
-		stsConfigureSelection;
-		stsConfigureCodePageForUtf8;
-		setMarginWidth: 1 width: 0;
-		clearCmdKey: ScintillaConstants::SCK_RETURN.
-	(self stsRequestCodeAssistOn: inputWidget contextProvider: self)
-		ifNotNil: [:codeAssist | codeAssist connect].
 	self updateInput.
 	inputWidget setInputFocus.
+	chatWidget setDrawingAreaBackgroundPixmapNull.
 ]
 
 { #category : 'ET-Internal',
@@ -310,8 +313,7 @@ AIChatWindow >> keyPressedInInputWidget: widget clientData: clientData callData:
 
 	(callData keysym = XKReturn
 		and: [(callData state noMask: ShiftMask)
-			and: [chat isGenerating not
-				and: [inputWidget codeAssistant isNil or: [inputWidget codeAssistant isShowingPopups not]]]])
+			and: [chat isGenerating not]])
 			ifTrue: [
 				chat model isNil: [
 					CwMessagePrompter
@@ -700,9 +702,8 @@ AIChatWindow >> saveToFile: pathString [
   #vaVisibility : 'private' }
 AIChatWindow >> sendUserMessage [
 
-	inputWidget codeAssistant ifNotNil: [:ca | ca closeCompletionSessionIfExists].
 	inputWidget value ifNotEmpty: [:value |
-		self sendUserMessage:  value utf8AsUnicodeString ].
+		self sendUserMessage:  value].
 	inputWidget value: ''.
 
 ]
@@ -762,10 +763,8 @@ AIChatWindow >> updateInput [
 
 	| foregroundColor |
 
-	foregroundColor := (chat isGenerating not ifTrue: [ Color black ] ifFalse: [ Color darkGray ]) asOSRGB.
-	inputWidget
-		styleSetFore: ScintillaConstants::STYLE_DEFAULT color: foregroundColor;
-		styleSetFore: 0 color: foregroundColor.
+	foregroundColor := (chat isGenerating not ifTrue: [ Color black ] ifFalse: [ Color darkGray ]).
+	inputWidget foregroundColor: foregroundColor.
 	buttonWidget
 		labelString: (chat isGenerating ifTrue: [ chat isStoppingGeneration ifTrue: [ (UnicodeString escaped: 'Stopping\u{2026}') ] ifFalse: [ 'Stop' ] ] ifFalse: [ 'Send' ]);
 		setSensitive: (chat model notNil and: [chat isStoppingGeneration not]).
