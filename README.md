@@ -25,6 +25,7 @@ The VAST Platform AI Assistant can be used with different Large Language Models 
 
 * Clone, or [download a ZIP archive](https://github.com/instantiations/VAST-Platform-AI-Assistant/archive/refs/heads/main.zip) of, this repository.
 * In VAST, load [Tonel](https://www.instantiations.com/vast-support/documentation/1410/#page/sg/tonel/tnl01-index.519.01.html) support: from the System Transcript window, use the menu item *Tools › Load/Unload Features* and load the ‘ST: Tonel Support’ feature.
+* From the Transcript window, use the menu item *Tools › System › Change User* to change to the user ‘Library Supervisor’ (recommended though this may not be necessary depending on user permissions).
 * From the Configuration Maps Browser, use the menu item *Names › Import › Load Configuration Maps from Tonel Repository* and select the root directory of the local clone or extracted archive of the repository.
 * In the window that opens, add and load the config map for the AI Assistant that corresponds to your version of VAST, either `VAST AI Assistant (VAST 14.1)` or `VAST AI Assistant (VAST 15.0)`.
 * Once loaded, open *AI Assistant* from the System Transcript window’s *Tools* menu. Follow the next section to add your configuration.
