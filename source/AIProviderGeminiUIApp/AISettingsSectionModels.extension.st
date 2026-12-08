@@ -34,7 +34,7 @@ AISettingsSectionModels >> createGeminiModelDetailsOn: modelDetailsSpecific [
 	thinkingLevelCombo
 		setValuesBlock: [:w |
 			w
-				leftAttachment: XmATTACHFORM;
+				leftAttachment: XmATTACHPOSITION;
 				leftPosition: inputPosition;
 				topAttachment: XmATTACHFORM;
 				rightAttachment: XmATTACHFORM;

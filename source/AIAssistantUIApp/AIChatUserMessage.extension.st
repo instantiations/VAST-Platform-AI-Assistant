@@ -3,6 +3,27 @@ Extension {
 }
 
 { #category : 'Not categorized' }
+AIChatUserMessage class >> fromSavedJSON: jsonObject [
+
+	^ self
+		message: (jsonObject at: 'message')
+		generatedContents: (OrderedCollection withAll: ((jsonObject at: 'generatedContents') collect: [ :generatedContentJSON |
+			AIChatGeneratedContent fromSavedJSON: generatedContentJSON ]))
+		codeChanges: (OrderedCollection withAll: ((jsonObject at: 'codeChanges') collect: [ :codeChangeJSON |
+			RefactoryChange fromSavedJSON: codeChangeJSON ]))
+]
+
+{ #category : 'Not categorized' }
+AIChatUserMessage >> savedJSON [
+
+	^ EsOrderedDictionary new
+		at: 'message' put: message;
+		at: 'generatedContents' put: (generatedContents collect: [ :generatedContent | generatedContent savedJSON ]);
+		at: 'codeChanges' put: (codeChanges collect: [ :codeChange | codeChange savedJSON ]);
+		yourself
+]
+
+{ #category : 'Not categorized' }
 AIChatUserMessage >> storeOn: stream [
 
 	stream nextPut: $(.

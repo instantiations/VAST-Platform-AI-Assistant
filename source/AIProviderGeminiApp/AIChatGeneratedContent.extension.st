@@ -12,7 +12,7 @@ AIChatGeneratedContent >> addModelContentParts: contentParts [
 AIChatGeneratedContent >> modelContentJSON [
 
 	^ EsOrderedDictionary with: 'role' -> 'model'
-		with: 'parts' -> (self modelContentParts collect: [ :part | part json ])
+		with: 'parts' -> (self modelContentParts collect: [ :part | part contentPartJSON ])
 ]
 
 { #category : 'Not categorized' }
@@ -22,5 +22,5 @@ AIChatGeneratedContent >> userContentJSON [
 		ifEmpty: [ nil ]
 		ifNotEmpty: [ :parts |
 			EsOrderedDictionary with: 'role' -> 'user'
-				with: 'parts' -> (parts collect: [ :part | part json ]) ]
+				with: 'parts' -> (parts collect: [ :part | part contentPartJSON ]) ]
 ]

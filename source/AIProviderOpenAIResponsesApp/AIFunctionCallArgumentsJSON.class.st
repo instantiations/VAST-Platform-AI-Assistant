@@ -9,9 +9,21 @@ Class {
 }
 
 { #category : 'Instantiation' }
+AIFunctionCallArgumentsJSON class >> fromSavedJSON: jsonObject [
+
+	^ self json: (jsonObject at: 'json')
+]
+
+{ #category : 'Instantiation' }
 AIFunctionCallArgumentsJSON class >> json: json [
 
 	^ self basicNew initializeWithJSON: json
+]
+
+{ #category : 'Accessing' }
+AIFunctionCallArgumentsJSON class >> savedJSONType [
+
+	^ 'json'
 ]
 
 { #category : 'Displaying' }
@@ -45,6 +57,15 @@ AIFunctionCallArgumentsJSON >> json [
 AIFunctionCallArgumentsJSON >> jsonObject [
 
 	^ jsonObjectCache
+]
+
+{ #category : 'Saving' }
+AIFunctionCallArgumentsJSON >> savedJSON [
+
+	^ EsOrderedDictionary new
+		at: 'type' put: self class savedJSONType;
+		at: 'json' put: json;
+		yourself
 ]
 
 { #category : 'Storing' }

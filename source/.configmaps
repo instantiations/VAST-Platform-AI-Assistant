@@ -2,8 +2,8 @@
 	{
 		#formatVersion : '1.1',
 		#name : 'VAST AI Assistant (VAST 15.0)',
-		#versionName : '1.8.0',
-		#ts : 3972027600,
+		#versionName : '1.9.0',
+		#ts : 3974176800,
 		#applications : [
 			{
 				#name : 'AIAssistantCoreApp'
@@ -66,8 +66,8 @@
 	{
 		#formatVersion : '1.1',
 		#name : 'VAST AI Assistant (VAST 14.1)',
-		#versionName : '1.8.0',
-		#ts : 3972027600,
+		#versionName : '1.9.0',
+		#ts : 3974176800,
 		#applications : [
 			{
 				#name : 'AIAssistantCoreApp'

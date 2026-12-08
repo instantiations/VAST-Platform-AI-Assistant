@@ -20,10 +20,10 @@ AISettingsSectionFunctions >> createFunctionsRowColumn [
 
 	| isFirstCategory |
 
-	functionsRowColumn := functionsForm createRowColumn: nil argBlock: nil.
+	functionsRowColumn := functionsForm createRowColumn: 'functionsRowColumn' argBlock: nil.
 	isFirstCategory := true.
 	functionsSet functionsByCategory keysAndValuesDo: [ :category :categoryFunctions |
-		(functionsRowColumn createLabel: nil argBlock: [ :w | 
+		(functionsRowColumn createLabel: 'categoryLabel' argBlock: [ :w | 
 			w labelString: category; 
 				marginTop: (isFirstCategory ifTrue: [ 0 ] ifFalse: [ 10 ]);
 				fontList: (CwFontList named: ((w parent defaultFont: w) fontStruct logicalFontDescription weight: 'bold'; name)) ])
@@ -34,9 +34,9 @@ AISettingsSectionFunctions >> createFunctionsRowColumn [
 			isEnabled := functionsSet isFunctionEnabled: function.
 			requiresPermission := functionsSet requiresPermissionToCallFunction: function.
 
-			(functionForm := functionsRowColumn createForm: nil argBlock: nil)
+			(functionForm := functionsRowColumn createForm: 'functionForm' argBlock: nil)
 				manageChild.
-			(toggleButton := functionForm createToggleButton: nil
+			(toggleButton := functionForm createToggleButton: 'toggleButton'
 				argBlock: [ :w |
 					w set: isEnabled;
 						labelString: function name ])
@@ -45,19 +45,19 @@ AISettingsSectionFunctions >> createFunctionsRowColumn [
 					receiver: self
 					selector: #toggleButtonValueChanged:clientData:callData:
 					clientData: function.
-			(radioBox := functionForm createRadioBox: nil argBlock: [ :w | 
+			(radioBox := functionForm createRadioBox: 'radioBox' argBlock: [ :w | 
 				w 
 					packing: XmPACKTIGHT;
 					orientation: XmHORIZONTAL;
 					marginHeight: 0 ])
 				manageChild.
-			(radioBox createToggleButton: nil argBlock: [ :w | w labelString: 'Always Allow'; set: requiresPermission not ])
+			(radioBox createToggleButton: 'radioButtonAlways' argBlock: [ :w | w labelString: 'Always Allow'; set: requiresPermission not ])
 				manageChild;
 				addCallback: XmNvalueChangedCallback
 					receiver: self
 					selector: #radioButtonAlwaysValueChanged:clientData:callData:
 					clientData: function.
-			(radioBox createToggleButton: nil argBlock: [ :w | w labelString: 'Ask'; set: requiresPermission ])
+			(radioBox createToggleButton: 'radioButtonAsk' argBlock: [ :w | w labelString: 'Ask'; set: requiresPermission ])
 				manageChild;
 				addCallback: XmNvalueChangedCallback
 					receiver: self
@@ -88,15 +88,15 @@ AISettingsSectionFunctions >> createSettingsPane: settingsForm [
 
 	| form scrolledWindow resetButton |
 
-	form := settingsForm createForm: nil argBlock: nil.
-	(scrolledWindow := form createScrolledWindow: nil argBlock: [ :w | w scrollingPolicy: XmAUTOMATIC ])
+	form := settingsForm createForm: 'form' argBlock: nil.
+	(scrolledWindow := form createScrolledWindow: 'scrolledWindow' argBlock: [ :w | w scrollingPolicy: XmAUTOMATIC ])
 		manageChild.
-	(functionsForm := scrolledWindow createForm: nil argBlock: nil)
+	(functionsForm := scrolledWindow createForm: 'functionsForm' argBlock: nil)
 		manageChild.
 	self createFunctionsRowColumn.
 	functionsRowColumn manageChild.
 
-	(resetButton := form createPushButton: nil argBlock: [ :w |
+	(resetButton := form createPushButton: 'resetButton' argBlock: [ :w |
 		w labelString: 'Reset';
 			marginLeft: 5;
 			marginRight: 5 ])

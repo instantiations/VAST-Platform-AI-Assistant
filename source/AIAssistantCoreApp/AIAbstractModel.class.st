@@ -51,7 +51,7 @@ AIAbstractModel class >> registerModel: aModel [
 
 	| added |
 
-	RegisteredModels isNil ifTrue: [RegisteredModels := Dictionary new].
+	RegisteredModels isNil ifTrue: [RegisteredModels := EsOrderedDictionary new].
 	added := false.
 	(RegisteredModels includesKey: aModel label) ifFalse: [
 		RegisteredModels at: aModel label put: aModel beforeIndex: ((1 to: RegisteredModels size)

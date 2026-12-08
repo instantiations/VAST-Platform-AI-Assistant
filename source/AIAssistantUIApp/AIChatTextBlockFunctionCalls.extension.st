@@ -32,7 +32,7 @@ AIChatTextBlockFunctionCalls >> pointerLeftIn: chatWidget [
 { #category : 'Drawing' }
 AIChatTextBlockFunctionCalls >> resetLayout [
 
-	"Nothing to do"
+	self resetHeight
 ]
 
 { #category : 'Drawing' }

@@ -4,7 +4,6 @@ Class {
 	#instVars : [
 		'chat',
 		'scrollBar',
-		'scrollBarValueFactor',
 		'drawingArea',
 		'drawnInteractableAreas',
 		'pointedToInteractableArea',
@@ -73,6 +72,17 @@ AIChatWidget >> addSelectionScrollTimeout [
 ]
 
 { #category : 'Not categorized' }
+AIChatWidget >> canSkipDrawingTextSegmentOrBlock: textSegmentOrBlock dc: dc [
+
+	| height |
+
+	height := textSegmentOrBlock height.
+	^ height notNil and: [ 
+		((dc y + height) <= (DPIScaler autoScaleUp: scrollBar value drawable: drawingArea window) or: [ dc y >= ((DPIScaler autoScaleUp: scrollBar value drawable: drawingArea window) + (DPIScaler autoScaleUp: drawingArea height drawable: drawingArea window)) ]) and: [
+			selectionEndPoint isNil or: [ (dc y + height) <= (selectionStartPoint y min: selectionEndPoint y) or: [ dc y >= (selectionStartPoint y max: selectionEndPoint y) ] ] ] ]
+]
+
+{ #category : 'Not categorized' }
 AIChatWidget >> chat [
 
 	^ chat
@@ -95,7 +105,8 @@ AIChatWidget >> codeElementReferencingClassNameColor [
 { #category : 'Not categorized' }
 AIChatWidget >> createPrimaryWidget: name parent: parent argBlock: argBlock [
 
-	^ parent createScrolledWindow: name , 'ScrolledWindow' argBlock: [ :w | w clipBackgroundColor: Color white. argBlock value: w ]
+	^ (System imageBuildNumber < 598 ifTrue: [ AIChatWidgetScrolledWindow ] ifFalse: [ CwScrolledWindow ])
+		createWidget: name , 'ScrolledWindow' parent: parent argBlock: [ :w | w clipBackgroundColor: Color white. argBlock value: w ]
 ]
 
 { #category : 'Not categorized' }
@@ -288,7 +299,11 @@ AIChatWidget >> drawStringLayout: layout dc: dc [
 { #category : 'Not categorized' }
 AIChatWidget >> drawTextBlock: textBlock dc: dc [
 
-	textBlock drawOnChatWidget: self dc: dc
+	| startY |
+
+	startY := dc y.
+	textBlock drawOnChatWidget: self dc: dc.
+	^ dc y - startY
 ]
 
 { #category : 'Not categorized' }
@@ -424,10 +439,15 @@ AIChatWidget >> drawTextBlocks: textBlocks dc: dc [
 					dc selectionStream newLine.
 					dc gc setForeground: (dc pixmap getPalette nearestPixelValue: self selectionBackgroundColor).
 					dc pixmap fillRectangle: dc gc x: dc leftInset
-						y: dc y + dc yOffset width: (dc fontStruct textWidth: (String with: Character space) drawable: dc pixmap)
+						y: dc y + dc yOffset width: ((self class baseFontSetAtScale: dc scale) proportional normal textWidth: (String with: Character space) drawable: dc pixmap)
 						height: spacing ] ].
 			dc y: dc y + spacing ].
-		self drawTextBlock: textBlock dc: dc.
+		(self canSkipDrawingTextSegmentOrBlock: textBlock dc: dc) ifTrue: [
+			[ dc pendingListMarkers notEmpty ] whileTrue: [
+				dc pendingListMarkers removeLast ].
+			dc y: dc y + textBlock height
+		] ifFalse: [
+			textBlock height: (self drawTextBlock: textBlock dc: dc) ].
 		previousTextBlock := textBlock ]
 ]
 
@@ -612,15 +632,10 @@ AIChatWidget >> drawTextSegments: dc [
 
 	chat textSegments
 		do: [ :textSegment |
-			| textSegmentHeight |
-			textSegmentHeight := textSegment height.
-			(textSegmentHeight isNil or: [ 
-				((dc y + textSegmentHeight) > (DPIScaler autoScaleUp: scrollBar value * scrollBarValueFactor drawable: drawingArea window) and: [ dc y < ((DPIScaler autoScaleUp: scrollBar value * scrollBarValueFactor drawable: drawingArea window) + (DPIScaler autoScaleUp: drawingArea height drawable: drawingArea window)) ]) or: [
-					selectionEndPoint notNil and: [ (dc y + textSegmentHeight) > (selectionStartPoint y min: selectionEndPoint y) and: [ dc y < (selectionStartPoint y max: selectionEndPoint y) ] ] ] ])
-						ifFalse: [
-							dc y: dc y + textSegmentHeight
-						] ifTrue: [
-							textSegment height: (self drawTextSegment: textSegment dc: dc) ] ]
+			(self canSkipDrawingTextSegmentOrBlock: textSegment dc: dc) ifTrue: [
+				dc y: dc y + textSegment height
+			] ifFalse: [
+				textSegment height: (self drawTextSegment: textSegment dc: dc) ] ]
 		separatedBy: [
 			dc y: dc y + ((self class baseFontSetAtScale: dc scale) proportional normal height * (3 / 2)) rounded ].
 ]
@@ -665,7 +680,7 @@ AIChatWidget >> drawingAreaButtonPress: ignored clientData: clientData callData:
 	| point |
 
 	buttonEvent button = Button1 ifFalse: [ ^ self ].
-	point := (DPIScaler autoScaleUpPoint: buttonEvent point drawable: drawingArea window) + (0 @ (DPIScaler autoScaleUp: scrollBar value * scrollBarValueFactor drawable: drawingArea window)).
+	point := (DPIScaler autoScaleUpPoint: buttonEvent point drawable: drawingArea window) + (0 @ (DPIScaler autoScaleUp: scrollBar value drawable: drawingArea window)).
 	(drawnInteractableAreas detect: [ :interactableArea | interactableArea containsPoint: point ] ifNone: [ nil ])
 		ifNotNil: [ :interactableArea |
 			interactableArea buttonPressedIn: self ]
@@ -710,7 +725,7 @@ AIChatWidget >> drawingAreaExposed: ignored clientData: clientData callData: cal
 		leftInsetListItemBlockIncrement: ((self class baseFontSetAtScale: dc scale) proportional normal textWidth: (String new: 8 withAll: Character space) drawable: dc pixmap);
 		rightInset: (20 * dc scale) rounded;
 		lineSpacing: ((self class baseFontSetAtScale: dc scale) proportional normal height * (5 / 100)) rounded;
-		yOffset: ((DPIScaler autoScaleUp: scrollBar value * scrollBarValueFactor drawable: drawingArea window) + (DPIScaler autoScaleUp: callData event y drawable: drawingArea window)) negated;
+		yOffset: ((DPIScaler autoScaleUp: scrollBar value drawable: drawingArea window) + (DPIScaler autoScaleUp: callData event y drawable: drawingArea window)) negated;
 		y: ((self class baseFontSetAtScale: dc scale) proportional normal height * (3 / 2)) rounded;
 		pendingListMarkers: OrderedCollection new;
 		interactableAreas: OrderedCollection new;
@@ -734,10 +749,10 @@ AIChatWidget >> drawingAreaExposed: ignored clientData: clientData callData: cal
 	spacing := ((self class baseFontSetAtScale: dc scale) proportional normal height * (3 / 2)) rounded.
 	scrollBarNextMinMaxValue := DPIScaler autoScaleDown: dc y + (spacing // 2) drawable: drawingArea window.
 	scrollBar
-		maximum: ((DPIScaler autoScaleDown: dc y + spacing drawable: drawingArea window) max: (scrollBarMinMaxValue + drawingArea height)) + scrollBarValueFactor - 1 // scrollBarValueFactor;
-		sliderSize: drawingArea height + scrollBarValueFactor - 1 // scrollBarValueFactor;
-		increment: (DPIScaler autoScaleDown: (self class baseFontSetAtScale: dc scale) proportional normal height drawable: drawingArea window) + scrollBarValueFactor - 1 // scrollBarValueFactor;
-		pageIncrement: drawingArea height + scrollBarValueFactor - 1 // scrollBarValueFactor.
+		maximum: ((DPIScaler autoScaleDown: dc y + spacing drawable: drawingArea window) max: (scrollBarMinMaxValue + drawingArea height));
+		sliderSize: drawingArea height;
+		increment: (DPIScaler autoScaleDown: (self class baseFontSetAtScale: dc scale) proportional normal height drawable: drawingArea window);
+		pageIncrement: drawingArea height.
 	drawnInteractableAreas := dc interactableAreas.
 	selectedString := dc selectionStream contents.
 	dc gc freeGC.
@@ -749,7 +764,7 @@ AIChatWidget >> drawingAreaPointerMotion: ignored clientData: clientData callDat
 
 	| point |
 
-	point := (DPIScaler autoScaleUpPoint: motionEvent point drawable: drawingArea window) + (0 @ (DPIScaler autoScaleUp: scrollBar value * scrollBarValueFactor drawable: drawingArea window)).
+	point := (DPIScaler autoScaleUpPoint: motionEvent point drawable: drawingArea window) + (0 @ (DPIScaler autoScaleUp: scrollBar value drawable: drawingArea window)).
 	selecting ifTrue: [
 		selectionEndPoint := point.
 		selectionScrollTimeoutID ifNil: [
@@ -772,7 +787,6 @@ AIChatWidget >> drawingAreaPointerMotion: ignored clientData: clientData callDat
 AIChatWidget >> initialize [
 
 	super initialize.
-	scrollBarValueFactor := DPIScaler autoScaleDown: (self class baseFontSetAtScale: (DPIScaler getDeviceScaleFactor: nil) normalized) proportional normal height for: nil.
 	selecting := false.
 	selectionScrollTimeoutID := nil.
 	selectedString := ''.
@@ -920,8 +934,8 @@ AIChatWidget >> scrollBarValueChanged: ignored clientData: clientData callData: 
 AIChatWidget >> scrollToNextUserMessage [
 
 	scrollBarMinMaxValue := scrollBarNextMinMaxValue.
-	scrollBar maximum: scrollBarMinMaxValue + drawingArea height + scrollBarValueFactor - 1 // scrollBarValueFactor.
-	scrollBar value: scrollBarMinMaxValue // scrollBarValueFactor.
+	scrollBar maximum: scrollBarMinMaxValue + drawingArea height.
+	scrollBar value: scrollBarMinMaxValue.
 ]
 
 { #category : 'Not categorized' }
@@ -965,13 +979,13 @@ AIChatWidget >> selectionScrollTimeoutElapsed: clientData [
 
 	selectionScrollTimeoutID := nil.
 	(selecting and: [ selectionEndPoint notNil ]) ifFalse: [ ^ self ].
-	relativeSelectionEndY := selectionEndPoint y - (DPIScaler autoScaleUp: (scrollBar value * scrollBarValueFactor) drawable: drawingArea window).
+	relativeSelectionEndY := selectionEndPoint y - (DPIScaler autoScaleUp: scrollBar value drawable: drawingArea window).
 	(relativeSelectionEndY between: 0 and: (DPIScaler autoScaleUp: drawingArea height drawable: drawingArea window)) ifTrue: [ ^ self ].
 	distanceSelectionEndY := relativeSelectionEndY negative ifTrue: [ relativeSelectionEndY abs ] ifFalse: [ relativeSelectionEndY - (DPIScaler autoScaleUp: drawingArea height drawable: drawingArea window) ].
-	valueDelta := (((DPIScaler autoScaleDown: distanceSelectionEndY drawable: drawingArea window) // 4 min: scrollBar pageIncrement * scrollBarValueFactor) max: scrollBarValueFactor) * relativeSelectionEndY sign.
-	previousValue := scrollBar value * scrollBarValueFactor.
-	scrollBar setValue: (previousValue + valueDelta) // scrollBarValueFactor notify: true.
-	selectionEndPoint := selectionEndPoint + (0 @ ((DPIScaler autoScaleUp: (scrollBar value * scrollBarValueFactor) drawable: drawingArea window) - (DPIScaler autoScaleUp: previousValue drawable: drawingArea window))).
+	valueDelta := (((DPIScaler autoScaleDown: distanceSelectionEndY drawable: drawingArea window) // 4 min: scrollBar pageIncrement) max: 1) * relativeSelectionEndY sign.
+	previousValue := scrollBar value.
+	scrollBar setValue: previousValue + valueDelta notify: true.
+	selectionEndPoint := selectionEndPoint + (0 @ ((DPIScaler autoScaleUp: scrollBar value drawable: drawingArea window) - (DPIScaler autoScaleUp: previousValue drawable: drawingArea window))).
 	self addSelectionScrollTimeout
 ]
 

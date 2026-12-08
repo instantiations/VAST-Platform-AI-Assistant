@@ -9,8 +9,15 @@ AIAbstractChatTextBlock >> drawOnChatWidget: chatWidget dc: dc [
 ]
 
 { #category : 'Drawing' }
+AIAbstractChatTextBlock >> resetHeight [
+
+	height := nil
+]
+
+{ #category : 'Drawing' }
 AIAbstractChatTextBlock >> resetLayout [
 
+	self resetHeight.
 	self textElement resetLayout
 ]
 

@@ -3,29 +3,29 @@ Extension {
 }
 
 { #category : 'Not categorized' }
-AIChatGeneratedContentPartFunctionResponse class >> fromJSON: jsonObject [
-
-	| typeJSONObject |
-
-	self checkJSONObject: jsonObject hasNoOtherAttributesBesides: { self type }.
-	typeJSONObject := jsonObject at: self type.
-	^ self id: (typeJSONObject at: 'id' ifAbsent: [ nil ]) name: (typeJSONObject at: 'name') response: (typeJSONObject at: 'response')
-]
-
-{ #category : 'Not categorized' }
-AIChatGeneratedContentPartFunctionResponse class >> type [
+AIChatGeneratedContentPartFunctionResponse class >> contentPartJSONType [
 
 	^ 'functionResponse'
 ]
 
 { #category : 'Not categorized' }
-AIChatGeneratedContentPartFunctionResponse >> json [
+AIChatGeneratedContentPartFunctionResponse class >> fromContentPartJSON: jsonObject [
 
-	^ EsOrderedDictionary with: self class type -> self jsonValue
+	| typeJSONObject |
+
+	self checkJSONObject: jsonObject hasNoOtherAttributesBesides: { self contentPartJSONType }.
+	typeJSONObject := jsonObject at: self contentPartJSONType.
+	^ self id: (typeJSONObject at: 'id' ifAbsent: [ nil ]) name: (typeJSONObject at: 'name') response: (typeJSONObject at: 'response')
 ]
 
 { #category : 'Not categorized' }
-AIChatGeneratedContentPartFunctionResponse >> jsonValue [
+AIChatGeneratedContentPartFunctionResponse >> contentPartJSON [
+
+	^ EsOrderedDictionary with: self class contentPartJSONType -> self contentPartJSONValue
+]
+
+{ #category : 'Not categorized' }
+AIChatGeneratedContentPartFunctionResponse >> contentPartJSONValue [
 
 	| jsonValue |
 

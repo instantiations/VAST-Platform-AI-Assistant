@@ -3,11 +3,34 @@ Class {
 	#superclass : 'TestResource',
 	#instVars : [
 		'server',
+		'receivedRequests',
+		'rateLimitEndDateTime',
 		'responseObjectsSequenceGeminiAPI',
 		'responseObjectsSequenceResponsesAPI'
 	],
 	#category : 'AIAssistantTestsApp'
 }
+
+{ #category : 'Not categorized' }
+AIServerTestResource >> rateLimitUntil: dateAndTime [
+
+	rateLimitEndDateTime := dateAndTime
+]
+
+{ #category : 'Not categorized' }
+AIServerTestResource >> receivedRequests [
+
+	^ receivedRequests
+]
+
+{ #category : 'Not categorized' }
+AIServerTestResource >> reset [
+
+	receivedRequests := OrderedCollection new.
+	rateLimitEndDateTime := nil.
+	responseObjectsSequenceGeminiAPI := OrderedCollection new.
+	responseObjectsSequenceResponsesAPI := OrderedCollection new.
+]
 
 { #category : 'Not categorized' }
 AIServerTestResource >> responseObjectsGeminiAPI: newResponseObjects [
@@ -39,23 +62,34 @@ AIServerTestResource >> setUp [
 	| handler invocationHandlerOrError serverOrError |
 
 	super setUp.
-	responseObjectsSequenceGeminiAPI := OrderedCollection new.
-	responseObjectsSequenceResponsesAPI := OrderedCollection new.
+	self reset.
 	handler := DirectedMessage
 		receiver: [ :request :response |
-			| responseContents |
+			| rateLimitRemainingSeconds responseHeader responseContents |
+			receivedRequests add: request.
+			rateLimitEndDateTime ifNotNil: [
+				| now |
+				rateLimitEndDateTime > (now := DateAndTime now)
+					ifTrue: [ rateLimitRemainingSeconds := (rateLimitEndDateTime - now) asSeconds ]
+					ifFalse: [ rateLimitEndDateTime := nil ] ].
+			(responseHeader := (SstHttpResponseHeader status: (rateLimitRemainingSeconds ifNil: [ SstHttpConstants::HttpOk ] ifNotNil: [ '429 Too Many Requests' ])))
+				version: SstHttpConstants::HttpVersion11.
 			responseContents := ''.
 			(request header url includesSubstring: 'MockGeminiAPI') ifTrue: [
-				responseContents := NeoJSONWriter toString: responseObjectsSequenceGeminiAPI removeFirst ].
+				responseContents := NeoJSONWriter toString: (rateLimitRemainingSeconds ifNil: [ responseObjectsSequenceGeminiAPI removeFirst ] ifNotNil: [
+					{ EsOrderedDictionary with: 'error' -> (EsOrderedDictionary with: 'code' -> 429 with: 'message' -> 'Rate limit exceeded' with: 'details' -> {
+						EsOrderedDictionary with: '@type' -> 'type.googleapis.com/google.rpc.RetryInfo'
+							with: 'retryDelay' -> (((rateLimitRemainingSeconds * 10) ceiling / 10) asScaledDecimal asString , 's') }) } ]) ].
 			(request header url includesSubstring: 'MockResponsesAPI') ifTrue: [
-				responseContents := String streamContents: [ :stream |
-					responseObjectsSequenceResponsesAPI removeFirst do: [ :responseObject |
-						stream nextPutAll: 'data: '; nextPutAll: (NeoJSONWriter toString: responseObject);
-							nextPutAll: String crlf; nextPutAll: String crlf ] ] ].
+				rateLimitRemainingSeconds ifNil: [
+					responseContents := String streamContents: [ :stream |
+						responseObjectsSequenceResponsesAPI removeFirst do: [ :responseObject |
+							stream nextPutAll: 'data: '; nextPutAll: (NeoJSONWriter toString: responseObject);
+								nextPutAll: String crlf; nextPutAll: String crlf ] ]
+				] ifNotNil: [
+					responseHeader retryAfter: rateLimitRemainingSeconds ceiling asString ] ].
 			response
-				header: ((SstHttpResponseHeader status: SstHttpConstants::HttpOk)
-					version: SstHttpConstants::HttpVersion11;
-					yourself);
+				header: responseHeader;
 				contents: responseContents asUtf8Bytes;
 				yourself ]
 		selector: #value:value:.

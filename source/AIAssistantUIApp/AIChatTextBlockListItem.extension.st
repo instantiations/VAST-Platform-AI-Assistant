@@ -11,6 +11,7 @@ AIChatTextBlockListItem >> drawOnChatWidget: chatWidget dc: dc [
 { #category : 'Drawing' }
 AIChatTextBlockListItem >> resetLayout [
 
+	self resetHeight.
 	self sequenceBlock resetLayout
 ]
 

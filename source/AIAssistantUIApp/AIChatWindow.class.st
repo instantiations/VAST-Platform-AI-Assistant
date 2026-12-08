@@ -53,18 +53,25 @@ AIChatWindow class >> fromFile: pathString [
 	| fileStream chat |
 
 	fileStream := CfsReadFileStream open: pathString.
-	^ [ 
-		chat := Compiler evaluate: fileStream contents.
-		(chat isKindOf: CompilerError) ifTrue: [
-			(CwMessagePrompter confirm: 'A compiler error occurred while reading the file. Would you like to open a workspace to investigate the issue?') ifTrue: [
-				| ws |
-				ws := StsWorkspace new.
-				ws label: 'Compiler Error in ' , pathString.
-				ws open.
-				ws textWidget setString: fileStream contents.
-				ws compilerError: chat
-			].
-			^ nil ].
+	^ [
+		(pathString endsWithSubCollection: '.gc') ifTrue: [
+			chat := Compiler evaluate: fileStream contents.
+			(chat isKindOf: CompilerError) ifTrue: [
+				(CwMessagePrompter confirm: 'A compiler error occurred while reading the file. Would you like to open a workspace to investigate the issue?') ifTrue: [
+					| ws |
+					ws := StsWorkspace new.
+					ws label: 'Compiler Error in ' , pathString.
+					ws open.
+					ws textWidget setString: fileStream contents.
+					ws compilerError: chat ].
+				^ nil ]
+		] ifFalse: [
+			| stream jsonObject |
+			stream := AIPeekableStream on: (AICharacterGraphemeStream on: (AIUTF8DecodingStream on: (fileStream isBytes: true; yourself))).
+			jsonObject := (AIJSONReader on: stream) mapClass: EsOrderedDictionary; next.
+			chat := [ AIChat fromSavedJSON: jsonObject ] when: ExError do: [ :exception |
+				CwMessagePrompter errorMessage: ('Could not open chat file "%1": %2' bindWith: (CfsPath named: pathString) fileName with: exception description).
+				^ nil ] ].
 		chat title: (self fileNameFromPathString: pathString).
 		self filePathString: pathString chat: chat
 	] ensure: [ fileStream close ]
@@ -209,7 +216,7 @@ AIChatWindow >> createWorkRegion [
 			clientData: nil.
 	self addTargetTextWidgetCallbacks: inputWidget.
 
-	(buttonForm := self defaultWidgetParent createForm: nil argBlock: nil)
+	(buttonForm := self defaultWidgetParent createForm: 'buttonForm' argBlock: nil)
 		manageChild.
 	(buttonWidget :=
 		buttonForm
@@ -406,7 +413,7 @@ AIChatWindow >> menuActionChatNew [
 AIChatWindow >> menuActionChatOpen [
 
 	(CwFileSelectionPrompter new
-			fileExtension: '.gc';
+			searchMask: '*.aic;*.gc';
 			prompt) ifNotNil: [ :selectedPathString |
 				(self class fromFile: selectedPathString) ifNotNil:[:w | w open]].
 ]
@@ -454,10 +461,10 @@ AIChatWindow >> menuActionChatSaveAs [
 	prompter :=
 		CwFileSelectionPrompter new
 			accessType: XmSAVE;
-			fileExtension: '.gc'.
+			fileExtension: '.aic'.
 
 	self chatTitle ifNotNil: [:chatTitle | | defaultFileName |
-		defaultFileName := (self asValidWindowsFileName: chatTitle) , '.gc'.
+		defaultFileName := (self asValidWindowsFileName: chatTitle) , '.aic'.
 		prompter fileName: defaultFileName].
 
 	filePathString := prompter prompt.
@@ -691,7 +698,11 @@ AIChatWindow >> saveToFile: pathString [
 
 	fileStream := CfsWriteFileStream openEmpty: pathString.
 	[
-		chat storeOn: fileStream.
+		(pathString endsWithSubCollection: '.gc') ifTrue: [
+			chat storeOn: fileStream
+		] ifFalse: [
+			fileStream isBytes: true;
+				nextPutAll: (AIJSONWriter toString: chat savedJSON) asUtf8Bytes ].
 		filePathString := pathString
 	] ensure: [ fileStream close ]
 ]

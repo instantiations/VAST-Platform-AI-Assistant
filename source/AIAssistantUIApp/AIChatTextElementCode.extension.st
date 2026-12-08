@@ -23,11 +23,17 @@ AIChatTextElementCode >> buttonPressedIn: chatWidget [
 		^ self ].
 
 	self referencedClass ifNotNil: [ :referencedClass |
+		| classToBrowse |
+		classToBrowse := referencedClass isMetaclass
+			ifTrue: [ referencedClass primaryInstance ]
+			ifFalse: [ referencedClass ].
 		CwAppContext default asyncExecInUI: [
-			((EtTools browser: #classes) on: referencedClass)
+			((EtTools browser: #classes) on: classToBrowse)
 				owningImage: System image;
-				selectedClasses: (Array with: referencedClass);
-				open ] ]
+				selectedClasses: (Array with: classToBrowse);
+				open;
+				ifNotNil: [ :browser |
+					referencedClass isMetaclass ifTrue: [ browser methodInstanceButtonSelected: nil ] ] ] ]
 ]
 
 { #category : 'Drawing' }
@@ -53,21 +59,33 @@ AIChatTextElementCode >> pointerLeftIn: chatWidget [
 { #category : 'Accessing' }
 AIChatTextElementCode >> referencedClass [
 
-	^ (self code notEmpty and: [ self code first isUppercase and: [ self code isSmalltalkIdentifier ] ])
-		ifTrue: [ Smalltalk classAt: self code asEsString ]
+	| className isMeta class |
+	className := self code trimBlanks.
+	isMeta := className endsWithSubCollection: ' class'.
+	isMeta ifTrue: [ className := (className copyFrom: 1 to: className size - 6) trimBlanks ].
+	(className notEmpty and: [ className first isUppercase and: [ className isSmalltalkIdentifier ] ])
+		ifFalse: [ ^ nil ].
+	class := Smalltalk classAt: className asEsString.
+	^ (isMeta and: [ class notNil ])
+		ifTrue: [ class class ]
+		ifFalse: [ class ]
 ]
 
 { #category : 'Accessing' }
 AIChatTextElementCode >> referencedMethod [
 
-	| parts className isMeta selector class |
-	parts := '>>' split: self code.
-	parts size = 2 ifFalse: [ ^ nil ].
-	className := parts first trimBlanks.
-	selector := parts second trimBlanks.
+	| code separatorIndex className isMeta selector class |
+	code := self code.
+	separatorIndex := code indexOfSubCollection: '>>' startingAt: 1 ifAbsent: [ ^ nil ].
+	className := (code copyFrom: 1 to: separatorIndex - 1) trimBlanks.
+	className := className asEsString ifNil:[ ^ nil ].
+	selector := (code copyFrom: separatorIndex + 2 to: code size) trimBlanks.
+	selector := selector asEsString ifNil:[ ^ nil ].
+	(selector beginsWithSubCollection: '#')
+		ifTrue:[ selector := selector allButFirst ].
 	isMeta := className endsWithSubCollection: ' class'.
 	isMeta ifTrue: [ className := (className copyFrom: 1 to: className size - 6) trimBlanks ].
-	class := Smalltalk classAt: className asEsString.
+	class := Smalltalk classAt: className.
 	class ifNil: [ ^ nil ].
 	class := isMeta ifTrue: [ class class ] ifFalse: [ class ].
 	^ class compiledMethodAt: selector asSymbol ifAbsent: [ nil ]

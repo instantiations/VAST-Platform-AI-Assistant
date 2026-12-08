@@ -32,6 +32,7 @@ AIChatTextBlockThought >> pointerLeftIn: chatWidget [
 { #category : 'Drawing' }
 AIChatTextBlockThought >> resetLayout [
 
+	self resetHeight.
 	self sequenceBlock resetLayout
 ]
 

@@ -42,7 +42,7 @@ AIChatGeneratorGoogleGeminiAPI >> parseResponse: responseObject [
 	firstCandidateContent := firstCandidate at: 'content' ifAbsent: [
 		Error signal: 'Model stopped, reason: ' , (firstCandidate at: 'finishReason') ].
 	(firstCandidateContent at: 'role') = 'model' ifFalse: [ Error signal: 'Expected generated content to have the role "model"' ].
-	^ (firstCandidateContent at: 'parts' ifAbsent: [ #() ] ) collect: [ :partJSON | AIAbstractChatGeneratedContentPart fromJSON: partJSON ]
+	^ (firstCandidateContent at: 'parts' ifAbsent: [ #() ] ) collect: [ :partJSON | AIAbstractChatGeneratedContentPart fromContentPartJSON: partJSON ]
 ]
 
 { #category : 'Not categorized',
@@ -51,8 +51,9 @@ AIChatGeneratorGoogleGeminiAPI >> parseRetryDelaySecondsFrom: responseErrorObjec
 
 	| details retryInfo |
 
-	details := responseErrorObject at: 'details' ifAbsent: [ ^ self ].
-	retryInfo := details detect: [ :detail | (detail at: '@type') = 'type.googleapis.com/google.rpc.RetryInfo' ] ifNone: [ ^ self ].
+	responseErrorObject ifNil: [ ^ super parseRetryDelaySecondsFrom: responseErrorObject ].
+	details := responseErrorObject at: 'details' ifAbsent: [ ^ super parseRetryDelaySecondsFrom: responseErrorObject ].
+	retryInfo := details detect: [ :detail | (detail at: '@type') = 'type.googleapis.com/google.rpc.RetryInfo' ] ifNone: [ ^ super parseRetryDelaySecondsFrom: responseErrorObject ].
 	retryDelaySeconds := ScaledDecimal fromString: (retryInfo at: 'retryDelay') allButLast.
 ]
 

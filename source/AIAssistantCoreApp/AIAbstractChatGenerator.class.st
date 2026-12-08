@@ -142,10 +142,8 @@ AIAbstractChatGenerator >> handleError [
 						requestObject: requestJSONObject
 						responseHeader: responseOrError errorObject header
 						responseErrorObject: responseErrorObject).
-				(responseOrError errorObject header statusCode = 429 and: [
-					responseErrorObject notNil]) 
-						ifTrue:[
-							self parseRetryDelaySecondsFrom: responseErrorObject].
+				responseOrError errorObject header statusCode = 429 ifTrue: [
+					self parseRetryDelaySecondsFrom: responseErrorObject ].
 				retryDelaySeconds ifNil: [
 					ExError signalWithArguments: {
 						'Received HTTP response with status %1%2' bindWith: responseOrError errorObject header status
@@ -252,7 +250,10 @@ AIAbstractChatGenerator >> parseResponse: responseObject [
   #vaVisibility : 'private' }
 AIAbstractChatGenerator >> parseRetryDelaySecondsFrom: responseErrorObject [
 
-	"Default: do nothing"
+	retryDelaySeconds := responseOrError errorObject header retryAfter ifNotNil: [ :string |
+		(DateAndTime sstParseInternetDate: string)
+			ifNotNil: [ :dateAndTime | ((dateAndTime - DateAndTime now) asSeconds ceiling max: 0) asScaledDecimal ]
+			ifNil: [ ScaledDecimal fromString: string ] ]
 ]
 
 { #category : 'Not categorized',

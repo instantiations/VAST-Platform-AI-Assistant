@@ -28,7 +28,7 @@ AIFunctionLibraryCompareConfigurationMapEditions >> applyFunctionTo: arguments i
 			^ EsOrderedDictionary with: 'error' -> ('Edition 2 not found: ', id2) ].
 	].
 	
-	diffs := edition2 differencesWith: edition1.
+	diffs := edition1 differencesWith: edition2.
 	
 	^ EsOrderedDictionary with: 'differences' -> (self formatDifferences: diffs)
 ]

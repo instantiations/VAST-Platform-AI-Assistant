@@ -18,13 +18,13 @@ AIChatTextBlockListItem class >> marker: marker indentationLevel: indentationLev
 { #category : 'Instantiation' }
 AIChatTextBlockListItem class >> startingAtLine: line [
 
-	| markerIndex marker contentIndex |
+	| markerIndex marker markerCharacter contentIndex |
 
 	markerIndex := (1 to: (4 min: line size - 1)) detect: [ :index | (marker := line at: index) ~= Character space ] ifNone: [ ^ nil ].
-	(#($* $- $+) includes: marker) ifFalse: [ ^ nil ].
+	markerCharacter := #($* $- $+) detect: [ :character | marker = character ] ifNone: [ ^ nil ].
 	(line at: markerIndex + 1) = Character space ifFalse: [ ^ nil ].
 	contentIndex := (markerIndex + 2 to: (markerIndex + 5 min: line size)) detect: [ :index | (line at: index) ~= Character space ] ifNone: [ ^ nil ].
-	^ self marker: marker indentationLevel: contentIndex - 1
+	^ self marker: markerCharacter indentationLevel: contentIndex - 1
 ]
 
 { #category : 'Comparing' }

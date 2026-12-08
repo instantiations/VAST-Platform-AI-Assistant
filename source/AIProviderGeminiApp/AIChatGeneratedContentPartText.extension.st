@@ -3,25 +3,25 @@ Extension {
 }
 
 { #category : 'Not categorized' }
-AIChatGeneratedContentPartText class >> fromJSON: jsonObject [
-
-	self checkJSONObject: jsonObject hasNoOtherAttributesBesides: { self type. 'thought'. 'thoughtSignature' }.
-	^ self string: (jsonObject at: self type) thought: (jsonObject at: 'thought' ifAbsent: [ nil ])
-		thoughtSignature: (jsonObject at: 'thoughtSignature' ifAbsent: [ nil ])
-]
-
-{ #category : 'Not categorized' }
-AIChatGeneratedContentPartText class >> type [
+AIChatGeneratedContentPartText class >> contentPartJSONType [
 
 	^ 'text'
 ]
 
 { #category : 'Not categorized' }
-AIChatGeneratedContentPartText >> json [
+AIChatGeneratedContentPartText class >> fromContentPartJSON: jsonObject [
+
+	self checkJSONObject: jsonObject hasNoOtherAttributesBesides: { self contentPartJSONType. 'thought'. 'thoughtSignature' }.
+	^ self string: (jsonObject at: self contentPartJSONType) thought: (jsonObject at: 'thought' ifAbsent: [ nil ])
+		thoughtSignature: (jsonObject at: 'thoughtSignature' ifAbsent: [ nil ])
+]
+
+{ #category : 'Not categorized' }
+AIChatGeneratedContentPartText >> contentPartJSON [
 
 	| jsonObject |
 
-	jsonObject := EsOrderedDictionary with: self class type -> self jsonValue.
+	jsonObject := EsOrderedDictionary with: self class contentPartJSONType -> self contentPartJSONValue.
 	self isThought ifNotNil: [ :value |
 		jsonObject at: 'thought' put: value ].
 	self thoughtSignature ifNotNil: [ :value |
@@ -30,7 +30,7 @@ AIChatGeneratedContentPartText >> json [
 ]
 
 { #category : 'Not categorized' }
-AIChatGeneratedContentPartText >> jsonValue [
+AIChatGeneratedContentPartText >> contentPartJSONValue [
 
 	^ string
 ]

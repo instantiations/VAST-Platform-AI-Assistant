@@ -27,7 +27,7 @@ AIFunctionLibraryCompareApplicationEditions >> applyFunctionTo: arguments in: co
 			^ EsOrderedDictionary with: 'error' -> ('Edition 2 not found: ', id2) ].
 	].
 		
-	diffs := edition2 differencesWith: edition1 includeSubApplications: includeSubapps.
+	diffs := edition1 differencesWith: edition2 includeSubApplications: includeSubapps.
 	
 	^ EsOrderedDictionary with: 'differences' -> (self formatDifferences: diffs)
 ]

@@ -10,16 +10,16 @@ AIAbstractChatGeneratedContentPart class >> checkJSONObject: jsonObject hasNoOth
 ]
 
 { #category : 'Not categorized' }
-AIAbstractChatGeneratedContentPart class >> fromJSON: jsonObject [
+AIAbstractChatGeneratedContentPart class >> fromContentPartJSON: jsonObject [
 
 	self subclasses do: [ :subclass |
-		jsonObject at: subclass type ifPresent: [ :jsonValue |
-			^ subclass fromJSON: jsonObject ] ].
+		jsonObject at: subclass contentPartJSONType ifPresent: [ :jsonValue |
+			^ subclass fromContentPartJSON: jsonObject ] ].
 	Error signal: 'Unrecognized type of content part'
 ]
 
 { #category : 'Not categorized' }
-AIAbstractChatGeneratedContentPart >> json [
+AIAbstractChatGeneratedContentPart >> contentPartJSON [
 
 	self subclassResponsibility
 ]

@@ -11,6 +11,7 @@ AIChatTextBlockSequence >> drawOnChatWidget: chatWidget dc: dc [
 { #category : 'Drawing' }
 AIChatTextBlockSequence >> resetLayout [
 
+	self resetHeight.
 	self blocks do: [ :block | block resetLayout ]
 ]
 

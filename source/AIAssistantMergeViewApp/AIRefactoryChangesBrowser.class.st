@@ -243,42 +243,46 @@ AIRefactoryChangesBrowser >> createDiffRegionUnder: aTopWidget [
 		createPushButton: 'Merge'
 		argBlock: [ :w |
 			w
-				labelString: 'Merge';
-				addCallback: XmNactivateCallback
-					receiver: self
-					selector: #merge
-					clientData: nil]) manageChild.
+				labelString: 'Merge'])
+		addCallback: XmNactivateCallback
+			receiver: self
+			selector: #merge
+			clientData: nil;
+		manageChild.
 
 	cancelButton := (self defaultWidgetParent
 		createPushButton: 'Cancel'
 		argBlock: [ :w |
 			w
-				labelString: 'Cancel';
-				addCallback: XmNactivateCallback
-					receiver: self
-					selector: #cancel
-					clientData: nil]) manageChild.
+				labelString: 'Cancel'])
+		addCallback: XmNactivateCallback
+			receiver: self
+			selector: #cancel
+			clientData: nil;
+		manageChild.
 
 	discardButton := (self defaultWidgetParent
 		createPushButton: 'Discard'
 		argBlock: [ :w |
 			w
-				labelString: 'Discard';
-				addCallback: XmNactivateCallback
-					receiver: self
-					selector: #discard
-					clientData: nil]) manageChild.
+				labelString: 'Discard'])
+		addCallback: XmNactivateCallback
+			receiver: self
+			selector: #discard
+			clientData: nil;
+		manageChild.
 
 	showOnlyLastChangesCheckbox := (self defaultWidgetParent
 		createToggleButton: 'showOnlyLastChanges'
 		argBlock: [ :w |
 			w
 				labelString: 'Show only last changes';
-				set: showOnlyLastChanges;
-				addCallback: XmNvalueChangedCallback
-					receiver: self
-					selector: #showOnlyLastChangesChanged:clientData:callData:
-					clientData: nil]) manageChild.
+				set: showOnlyLastChanges])
+		addCallback: XmNvalueChangedCallback
+			receiver: self
+			selector: #showOnlyLastChangesChanged:clientData:callData:
+			clientData: nil;
+		manageChild.
 
 	topAttachment := aTopWidget ifNil: [ XmATTACHFORM ] ifNotNil: [ XmATTACHWIDGET ].
 

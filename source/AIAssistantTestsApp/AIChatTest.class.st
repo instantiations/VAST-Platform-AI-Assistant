@@ -38,6 +38,13 @@ AIChatTest >> responseObjectResponseCompleted [
 ]
 
 { #category : 'Not categorized' }
+AIChatTest >> setUp [
+
+	super setUp.
+	AIServerTestResource current reset.
+]
+
+{ #category : 'Not categorized' }
 AIChatTest >> test [
 
 	| helloString |
@@ -160,6 +167,136 @@ AIChatTest >> testFunctionCallWithInvalidArguments [
 ]
 
 { #category : 'Not categorized' }
+AIChatTest >> testRetryDelay [
+
+	| messageString |
+
+	messageString := 'Hello!'.
+	AIServerTestResource current
+		responseObjectsGeminiAPI: {
+			EsOrderedDictionary with: 'candidates' -> {
+				EsOrderedDictionary with: 'content' ->
+					(EsOrderedDictionary
+						with: 'role' -> 'model'
+						with: 'parts' -> {
+							EsOrderedDictionary with: 'text' -> messageString }) } };
+		responseObjectsResponsesAPI: {
+			EsOrderedDictionary with: 'type' -> 'response.output_text.delta' with: 'item_id' -> 'msg_1' with: 'delta' -> messageString.
+			self responseObjectResponseCompleted }.
+
+	self class testModels doWithIndex: [ :model :index |
+		| rateLimitDuration startDateAndTime chat |
+		rateLimitDuration := Duration seconds: 2.
+		startDateAndTime := DateAndTime now.
+		AIServerTestResource current rateLimitUntil: startDateAndTime + rateLimitDuration.
+		chat := AITestChat systemInstruction: 'You are an AI assistant' model: model.
+		chat sendUserMessage: 'Hi!'.
+		self assert: chat isGenerating.
+		self waitForChatRetryDelay: chat.
+		self assert: DateAndTime now - startDateAndTime < (rateLimitDuration / 2).
+		self assert: chat isGenerating.
+		self deny: chat isActivelyGenerating.
+		self waitForChatGeneration: chat.
+		self assert: DateAndTime now - startDateAndTime >= rateLimitDuration.
+		self deny: chat isGenerating.
+		self deny: chat isActivelyGenerating.
+		self assert: chat generationError isNil.
+		self assert: chat userMessages size equals: 1.
+		self assert: chat userMessages first generatedContents size equals: 1.
+		self assert: chat userMessages first generatedContents first modelContentParts size equals: 1.
+		self assert: chat userMessages first generatedContents first modelContentParts first string equals: messageString.
+		self assert: AIServerTestResource current receivedRequests size equals: index * 2 ]
+]
+
+{ #category : 'Not categorized' }
+AIChatTest >> testSavedJSON [
+
+	| testModel |
+
+	AIAbstractModel registerModel: (testModel := self class testModels first).
+	[
+		| chat1 functionCall1Arguments message1CodeChanges chat2 |
+
+		chat1 := AIChat systemInstruction: 'System instruction' model: testModel
+			filePaths: (OrderedCollection with: (CfsPath named: 'Sample File.txt'))
+			userMessages: (OrderedCollection withAll: {
+				AIChatUserMessage message: 'Message 1'
+					generatedContents: (OrderedCollection with:
+						(AIChatGeneratedContent
+							modelContentParts: (OrderedCollection withAll: {
+								AIChatGeneratedContentPartText string: 'Thought 1' thought: true thoughtSignature: 'thought-1'.
+								AIChatGeneratedContentPartFunctionCall id: 'call-1' name: 'function1'
+									arguments: (AIFunctionCallArgumentsJSONObject jsonObject:
+										(functionCall1Arguments := EsOrderedDictionary with: 'argument1' -> 'value1' with: 'argument2' -> 2 with: 'argument3' -> (EsOrderedDictionary with: 'boolean' -> true)))
+									thoughtSignature: nil.
+								AIChatGeneratedContentPartText string: 'Response 1' thought: false thoughtSignature: nil })
+							functionResponseParts: (OrderedCollection with:
+								(AIChatGeneratedContentPartFunctionResponse id: 'call-1' name: 'function1' response: (EsOrderedDictionary with: 'result' -> true)))))
+					codeChanges: (message1CodeChanges := OrderedCollection withAll: {
+						AIAddClassChange definition: 'Object subclass: #TestClass instanceVariableNames: ''x'' classVariableNames: '''' poolDictionaries: ''''' application: AIAssistantTestsApp.
+						AIAddMethodChange compile: 'method1 ^ ''foo''' inClassNamed: #TestClass protocols: #('Category 1') application: AIAssistantTestsApp isPrivate: true isClassSide: true.
+						AIAddMethodChange compile: 'method2 ^ ''bar''' inClassNamed: #TestClass protocols: #('Category 2') application: AIAssistantTestsApp isPrivate: false isClassSide: false.
+						AIRemoveMethodChange remove: #method3 fromNamed: #TestClass meta: false application: AIAssistantTestsApp.
+						AIRemoveMethodChange remove: #method4 fromNamed: #TestClass meta: true application: AIAssistantTestsApp.
+						RemoveClassChange removeClassName: #TestClass }).
+				AIChatUserMessage message: 'Message 2'
+					generatedContents: (OrderedCollection with:
+						(AIChatGeneratedContent
+							modelContentParts: (OrderedCollection withAll: {
+								AIChatGeneratedContentPartFunctionCall id: 'call-2' name: 'function2' arguments: (AIFunctionCallArgumentsJSON json: '{"argument" :  "value"}') thoughtSignature: 'thought-2'.
+								AIChatGeneratedContentPartFunctionCall id: 'call-3' name: 'function3' arguments: (AIFunctionCallArgumentsJSON json: '{"argument" :  "value"') thoughtSignature: nil })
+							functionResponseParts: OrderedCollection new))
+					codeChanges: OrderedCollection new })
+			nextObjectHandle: 5
+			nextWorkspaceHandle: 4.
+
+		chat2 := AIChat fromSavedJSON: chat1 savedJSON.
+
+		self assert: chat2 systemInstruction equals: 'System instruction'.
+		self assert: chat2 model equals: testModel.
+		self assert: chat2 filePaths equals: (OrderedCollection with: (CfsPath named: 'Sample File.txt')).
+		self assert: chat2 objectRegistry nextHandle equals: 5.
+		self assert: chat2 workspaceRegistry nextWorkspaceHandle equals: 4.
+
+		self assert: chat2 userMessages size equals: 2.
+
+		self assert: chat2 userMessages first message equals: 'Message 1'.
+		self assert: chat2 userMessages first generatedContents first modelContentParts size equals: 3.
+		self assert: chat2 userMessages first generatedContents first modelContentParts first string equals: 'Thought 1'.
+		self assert: chat2 userMessages first generatedContents first modelContentParts first isThought.
+		self assert: chat2 userMessages first generatedContents first modelContentParts first thoughtSignature equals: 'thought-1'.
+		self assert: chat2 userMessages first generatedContents first modelContentParts second arguments jsonObject equals: functionCall1Arguments.
+		self assert: chat2 userMessages first generatedContents first modelContentParts third string equals: 'Response 1'.
+		self assert: chat2 userMessages first generatedContents first modelContentParts third isThought not.
+		self assert: chat2 userMessages first generatedContents first functionResponseParts size equals: 1.
+		self assert: chat2 userMessages first generatedContents first functionResponseParts first id equals: 'call-1'.
+		self assert: chat2 userMessages first generatedContents first functionResponseParts first name equals: 'function1'.
+		self assert: chat2 userMessages first generatedContents first functionResponseParts first response equals: (EsOrderedDictionary with: 'result' -> true).
+		self assert: chat2 userMessages first codeChanges equals: message1CodeChanges.
+		self assert: chat2 userMessages first codeChanges second isPrivate.
+		self assert: chat2 userMessages first codeChanges second protocols equals: #('Category 1').
+		self assert: chat2 userMessages first codeChanges second application equals: AIAssistantTestsApp.
+		self deny: chat2 userMessages first codeChanges third isPrivate.
+		self assert: chat2 userMessages first codeChanges third protocols equals: #('Category 2').
+		self assert: chat2 userMessages first codeChanges third application equals: AIAssistantTestsApp.
+		self assert: chat2 userMessages first codeChanges fourth application equals: AIAssistantTestsApp.
+		self assert: (chat2 userMessages first codeChanges at: 5) application equals: AIAssistantTestsApp.
+
+		self assert: chat2 userMessages second message equals: 'Message 2'.
+		self assert: chat2 userMessages second generatedContents first modelContentParts first arguments json equals: '{"argument" :  "value"}'.
+		self assert: chat2 userMessages second generatedContents first modelContentParts first thoughtSignature equals: 'thought-2'.
+		self assert: chat2 userMessages second generatedContents first modelContentParts second arguments json equals: '{"argument" :  "value"'.
+		self assert: chat2 userMessages second generatedContents first modelContentParts second arguments jsonObject isNil.
+
+		self assert: chat2 savedJSON equals: chat1 savedJSON.
+
+		self assert: (AIChat fromSavedJSON: (chat1 savedJSON at: 'model' put: nil; yourself)) model isNil.
+		self assert: (AIChat fromSavedJSON: (chat1 savedJSON at: 'model' put: 'Other Test Model'; yourself)) model isNil.
+		self should: [ AIChat fromSavedJSON: (chat1 savedJSON at: 'version' put: 2; yourself) ] raise: Error
+	] ensure: [ AIAbstractModel unregisterModel: testModel ]
+]
+
+{ #category : 'Not categorized' }
 AIChatTest >> testWriteFormattedOn [
 
 	| chat |
@@ -199,11 +336,22 @@ AIChatTest >> testWriteFormattedOn [
 { #category : 'Not categorized' }
 AIChatTest >> waitForChatGeneration: chat [
 
-	10 timesRepeat: [
-		chat isGenerating ifFalse: [
-			chat terminateGeneration.
-			^ self ].
-		(Delay forMilliseconds: 100) wait.
+	self waitUntil: [ chat isGenerating not ] forChat: chat.
+	chat terminateGeneration.
+]
+
+{ #category : 'Not categorized' }
+AIChatTest >> waitForChatRetryDelay: chat [
+
+	self waitUntil: [ chat isActivelyGenerating not ] forChat: chat
+]
+
+{ #category : 'Not categorized' }
+AIChatTest >> waitUntil: aBlock forChat: chat [
+
+	500 timesRepeat: [
+		aBlock value ifTrue: [ ^ self ].
+		(Delay forMilliseconds: 10) wait.
 		[ CwAppContext default readAndDispatch ] whileTrue ].
 	chat terminateGeneration.
 	Error signal: 'Timed out while waiting for chat generation'
