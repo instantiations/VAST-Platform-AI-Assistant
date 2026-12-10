@@ -16,7 +16,7 @@ The VAST Platform AI Assistant can be used with different Large Language Models 
 
 ### Prerequisites
 
-* [VAST Platform](https://www.instantiations.com/vast-platform/) version 14.1 or 15.0.
+* [VAST Platform](https://www.instantiations.com/vast-platform/) version 14.1 or 15.0 on Windows.
 * OpenSSL libraries installed and [configured in VAST](https://www.instantiations.com/vast-support/documentation/FAQ/index.html#page/FAQ/va09002.html).
 
 ### Install and Load
@@ -194,6 +194,10 @@ Add files to the conversation via the toolbar menu and reference these in your c
 <p align="center">
 <img src="./docs/images/Files.png" width=182 alt="Dialog to attach file">
 </p>
+
+## Linux
+
+The AI Assistant is supported for use in the VAST Platform on Windows. The ‘main’ branch and released versions can’t be loaded on Linux. An older modified version for Linux is however available at the tag [‘v1.8.0-linux’](https://github.com/instantiations/VAST-Platform-AI-Assistant/releases/tag/v1.8.0-linux). Please note it is unsupported and may not get updated, see issue #12.
 
 ## Contributing
 
