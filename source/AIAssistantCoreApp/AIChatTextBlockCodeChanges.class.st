@@ -29,3 +29,9 @@ AIChatTextBlockCodeChanges >> isCodeChangesBlock [
 
 	^ true
 ]
+
+{ #category : 'Styling' }
+AIChatTextBlockCodeChanges >> styleCodeBlocks: codeStyler [
+
+	"No contained text blocks"
+]

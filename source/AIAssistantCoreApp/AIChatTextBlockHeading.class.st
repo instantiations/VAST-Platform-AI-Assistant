@@ -59,6 +59,12 @@ AIChatTextBlockHeading >> level [
 	^ level
 ]
 
+{ #category : 'Styling' }
+AIChatTextBlockHeading >> styleCodeBlocks: codeStyler [
+
+	"No contained text blocks"
+]
+
 { #category : 'Accessing' }
 AIChatTextBlockHeading >> textElement [
 

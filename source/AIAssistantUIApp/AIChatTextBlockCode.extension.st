@@ -66,9 +66,12 @@ AIChatTextBlockCode >> openWorkspace [
 	
 	(workspace := StsWorkspace new)
 		userLabel: 'AI Assistant Workspace';
-		open;
-		nextPutAll: self code.
-	workspace textWidget codeAssistant updateActiveProvider: self codeAssistProvider
+		open.
+	workspace textWidget stsIsScintillaEditor ifTrue: [
+		workspace textWidget codeAssistant updateActiveProvider: self codeAssistProvider.
+		workspace textWidget setString: self code asUnicodeString
+	] ifFalse: [
+		workspace nextPutAll: self code ]
 ]
 
 { #category : 'Widget Event Handling' }

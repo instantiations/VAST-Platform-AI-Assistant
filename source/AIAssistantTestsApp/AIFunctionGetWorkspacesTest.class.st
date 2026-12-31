@@ -338,7 +338,7 @@ AIFunctionGetWorkspacesTest >> testRealStsWorkspaceIntegration [
 AIFunctionGetWorkspacesTest >> testReopenedChatPreservesNextWorkspaceHandleCounter [
 	"Verify that saving and reopening an AIChat preserves the workspaceRegistry nextWorkspaceHandle counter."
 
-	| chat mockWs1 mockWs2 storedString reopenedChat mockWs3 context result |
+	| chat mockWs1 mockWs2 reopenedChat mockWs3 context result |
 	chat := AIChat
 		systemInstruction: 'Test instruction'
 		model: AIChatTest testModels first
@@ -353,8 +353,7 @@ AIFunctionGetWorkspacesTest >> testReopenedChatPreservesNextWorkspaceHandleCount
 	chat addWorkspace: mockWs2.
 	self assert: chat workspaceRegistry nextWorkspaceHandle equals: 3.
 
-	storedString := String streamContents: [ :stream | chat storeOn: stream ].
-	reopenedChat := Compiler evaluate: storedString.
+	reopenedChat := AIChat fromSavedJSON: chat savedJSON.
 
 	self assert: reopenedChat workspaceRegistry nextWorkspaceHandle equals: 3.
 

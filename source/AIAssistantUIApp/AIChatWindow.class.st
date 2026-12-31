@@ -73,7 +73,7 @@ AIChatWindow class >> fromFile: pathString [
 				CwMessagePrompter errorMessage: ('Could not open chat file "%1": %2' bindWith: (CfsPath named: pathString) fileName with: exception description).
 				^ nil ] ].
 		chat title: (self fileNameFromPathString: pathString).
-		self filePathString: pathString chat: chat
+		self filePathString: ((pathString endsWithSubCollection: '.gc') ifFalse: [ pathString ]) chat: chat
 	] ensure: [ fileStream close ]
 ]
 
@@ -698,11 +698,8 @@ AIChatWindow >> saveToFile: pathString [
 
 	fileStream := CfsWriteFileStream openEmpty: pathString.
 	[
-		(pathString endsWithSubCollection: '.gc') ifTrue: [
-			chat storeOn: fileStream
-		] ifFalse: [
-			fileStream isBytes: true;
-				nextPutAll: (AIJSONWriter toString: chat savedJSON) asUtf8Bytes ].
+		fileStream isBytes: true;
+			nextPutAll: (AIJSONWriter toString: chat savedJSON) asUtf8Bytes.
 		filePathString := pathString
 	] ensure: [ fileStream close ]
 ]
@@ -752,6 +749,13 @@ AIChatWindow >> statusLineText [
 		parts add: ('%1 %2 %3' bindWith: ((UnicodeString value: 16r2014) asSBString ifNil: [ '-' ]) with: wsList size printString
 			with: (wsList size = 1 ifTrue: [ 'workspace' ] ifFalse: [ 'workspaces' ])) ].
 	^ ' ' join: parts
+]
+
+{ #category : 'Styling' }
+AIChatWindow >> stsUpdateStyling [
+
+	chat codeStyler: AICodeStylerScintilla new.
+	chatWidget resetTextSegmentLayout.
 ]
 
 { #category : 'Events',

@@ -67,13 +67,3 @@ AIFunctionCallArgumentsJSON >> savedJSON [
 		at: 'json' put: json;
 		yourself
 ]
-
-{ #category : 'Storing' }
-AIFunctionCallArgumentsJSON >> storeOn: stream [
-
-	stream nextPut: $(.
-	self class storeOn: stream.
-	stream nextPutAll: ' json: '.
-	json storeOn: stream.
-	stream nextPut: $).
-]

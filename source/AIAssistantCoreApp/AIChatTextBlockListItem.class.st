@@ -80,6 +80,12 @@ AIChatTextBlockListItem >> sequenceBlock [
 	^ sequenceBlock
 ]
 
+{ #category : 'Styling' }
+AIChatTextBlockListItem >> styleCodeBlocks: codeStyler [
+
+	self sequenceBlock styleCodeBlocks: codeStyler
+]
+
 { #category : 'Accessing' }
 AIChatTextBlockListItem >> textElement [
 

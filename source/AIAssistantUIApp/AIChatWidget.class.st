@@ -93,7 +93,7 @@ AIChatWidget >> chat: newChat [
 
 	chat ifNotNil: [ Error signal: 'Chat already set' ].
 	chat := newChat.
-	chat addDependent: self.
+	chat addDependent: self; codeStyler: AICodeStylerScintilla new.
 ]
 
 { #category : 'Not categorized' }
@@ -494,6 +494,13 @@ AIChatWidget >> drawTextElementCode: textElement dc: dc [
 ]
 
 { #category : 'Not categorized' }
+AIChatWidget >> drawTextElementColor: textElement dc: dc [
+
+	^ dc withTextColor: textElement color do: [
+		self drawTextElement: textElement element dc: dc ]
+]
+
+{ #category : 'Not categorized' }
 AIChatWidget >> drawTextElementEmphasis: textElement dc: dc [
 
 	^ textElement isStrong
@@ -733,7 +740,7 @@ AIChatWidget >> drawingAreaExposed: ignored clientData: clientData callData: cal
 	dc pixmap setPalette: (CgIndexedPalette colors: CgIndexedPalette default colors , { self selectionBackgroundColor. self selectionForegroundColor.
 		self userMessageBackgroundColor. self pointedToCodeTextBlockColor.
 		self codeElementReferencingClassNameColor. self pointedToCodeElementReferencingClassNameColor.
-		Color lightGray }).
+		Color lightGray } , chat codeStyler colors).
 	dc gc setForeground: (dc pixmap getPalette nearestPixelValue: Color white).
 	dc pixmap fillRectangle: dc gc x: 0 y: 0 width: dc pixmap width height: dc pixmap height.
 	self drawTextSegments: dc.

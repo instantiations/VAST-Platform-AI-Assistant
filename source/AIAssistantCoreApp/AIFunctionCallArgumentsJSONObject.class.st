@@ -26,13 +26,3 @@ AIFunctionCallArgumentsJSONObject >> jsonObject [
 
 	^ jsonObject
 ]
-
-{ #category : 'Storing' }
-AIFunctionCallArgumentsJSONObject >> storeOn: stream [
-
-	stream nextPut: $(.
-	self class storeOn: stream.
-	stream nextPutAll: ' jsonObject: '.
-	jsonObject storeOn: stream.
-	stream nextPut: $).
-]

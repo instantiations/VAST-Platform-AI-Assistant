@@ -66,6 +66,12 @@ AIChatTextBlockQuote >> sequenceBlock [
 	^ sequenceBlock
 ]
 
+{ #category : 'Styling' }
+AIChatTextBlockQuote >> styleCodeBlocks: codeStyler [
+
+	self sequenceBlock styleCodeBlocks: codeStyler
+]
+
 { #category : 'Accessing' }
 AIChatTextBlockQuote >> textElement [
 

@@ -90,6 +90,12 @@ AIAbstractChatTextBlock >> isThoughtBlock [
 	^ false
 ]
 
+{ #category : 'Styling' }
+AIAbstractChatTextBlock >> styleCodeBlocks: codeStyler [
+
+	self subclassResponsibility
+]
+
 { #category : 'Accessing' }
 AIAbstractChatTextBlock >> textElement [
 

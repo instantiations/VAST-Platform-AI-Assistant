@@ -444,7 +444,7 @@ AISettingsSectionModels >> errorMessageForSstException: anException [
 	sstError errorCode = SstErrorConstants::SstSendError ifTrue: [
 		(sstError errorObject isString and: [(sstError errorObject indexOfSubCollection: 'SSL') > 0])
 			ifTrue: [^'Failed to establish secure connection to <1s>' expandMacrosWith: currentProvider baseUrl asString]].
-	sstError errorCode = SstErrorConstants::SstReceiveError
+	(sstError errorCode = SstErrorConstants::SstReceiveError and: [ sstError errorObject sstIsMessage ])
 		ifTrue: [ "Google = 400 with incorrect API key, 403 without API key/ on http,  OpenAI = 401 with incorrect/without API key, 403 on http"
 			(#('400 Bad Request' '401 Unauthorized' '403 Forbidden')
 				includes: sstError errorObject header status)

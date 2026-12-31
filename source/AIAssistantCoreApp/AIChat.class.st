@@ -6,6 +6,7 @@ Class {
 		'systemInstructionTextSegment',
 		'model',
 		'userMessages',
+		'codeStyler',
 		'textSegments',
 		'functionCallPermissionTextSegments',
 		'generator',
@@ -155,6 +156,19 @@ AIChat >> changedWorkspaces [
 	self changed: #workspaces
 ]
 
+{ #category : 'Accessing' }
+AIChat >> codeStyler [
+
+	^ codeStyler
+]
+
+{ #category : 'Accessing' }
+AIChat >> codeStyler: newCodeStyler [
+
+	codeStyler := newCodeStyler.
+	self updateCodeStyling.
+]
+
 { #category : 'Not categorized' }
 AIChat >> debugGenerationError [
 
@@ -253,6 +267,7 @@ AIChat >> initializeWithSystemInstruction: initialSystemInstruction
 	model := initialModel.
 	filePaths := initialFilePaths.
 	userMessages := initialUserMessages.
+	codeStyler := AICodeStyler new.
 	textSegments :=
 		OrderedCollection streamContents: [:stream |
 			userMessages do: [:userMessage |
@@ -349,7 +364,9 @@ AIChat >> sendUserMessage: messageString [
 		generator generationErrorHandler: #exit ].
 	generator := model generatorClass forChat: self.
 	userMessages add: (userMessage := AIChatUserMessage message: messageString).
-	textSegments add: userMessage userText; add: userMessage modelText.
+	textSegments
+		add: (userMessage userText styleCodeBlocks: codeStyler; yourself);
+		add: (userMessage modelText styleCodeBlocks: codeStyler; yourself).
 	self changedTextSegments.
 	generator startGenerating.
 	
@@ -419,14 +436,20 @@ AIChat >> tokenUsage: newTokenUsage [
 	tokenUsage := newTokenUsage
 ]
 
+{ #category : 'Actions' }
+AIChat >> updateCodeStyling [
+
+	self textSegments do: [ :textSegment | textSegment styleCodeBlocks: codeStyler ]
+]
+
 { #category : 'Generation' }
 AIChat >> updateLastModelTextSegment [
 
-	| removed |
-
-	removed := textSegments removeLast.
-	textSegments add: userMessages last modelText.
-	textSegments last copyStateFrom: removed.
+	textSegments add:
+		(userMessages last modelText
+			copyStateFrom: textSegments removeLast;
+			styleCodeBlocks: codeStyler;
+			yourself).
 	self changedTextSegments
 ]
 

@@ -4,6 +4,7 @@ Class {
 	#instVars : [
 		'code',
 		'infoString',
+		'textElement',
 		'isPointedTo'
 	],
 	#category : 'AIAssistantCoreApp'
@@ -60,8 +61,14 @@ AIChatTextBlockCode >> isPointedTo [
 	^ isPointedTo
 ]
 
+{ #category : 'Styling' }
+AIChatTextBlockCode >> styleCodeBlocks: codeStyler [
+
+	textElement := codeStyler textElementForCodeBlock: self
+]
+
 { #category : 'Accessing' }
 AIChatTextBlockCode >> textElement [
 
-	^ AIChatTextElementString string: code
+	^ textElement ifNil: [ AICodeStyler new textElementForCodeBlock: self ]
 ]

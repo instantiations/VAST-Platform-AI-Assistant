@@ -61,6 +61,12 @@ AIChatTextBlockFunctionCalls >> isPointedTo [
 	^ isPointedTo
 ]
 
+{ #category : 'Styling' }
+AIChatTextBlockFunctionCalls >> styleCodeBlocks: codeStyler [
+
+	"No contained text blocks"
+]
+
 { #category : 'Accessing' }
 AIChatTextBlockFunctionCalls >> textElement [
 

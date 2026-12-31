@@ -34,6 +34,13 @@ AIAbstractChatTextSegment >> isTextSegmentUserMessage [
 ]
 
 { #category : 'Not categorized' }
+AIAbstractChatTextSegment >> styleCodeBlocks: codeStyler [
+
+	self textBlocks do: [ :textBlock |
+		textBlock styleCodeBlocks: codeStyler ]
+]
+
+{ #category : 'Not categorized' }
 AIAbstractChatTextSegment >> textBlocks [
 
 	^ textBlocks

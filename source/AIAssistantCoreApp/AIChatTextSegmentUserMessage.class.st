@@ -15,3 +15,9 @@ AIChatTextSegmentUserMessage >> isTextSegmentUserMessage [
 
 	^ true
 ]
+
+{ #category : 'Not categorized' }
+AIChatTextSegmentUserMessage >> styleCodeBlocks: codeStyler [
+
+	"Ignored for now"
+]

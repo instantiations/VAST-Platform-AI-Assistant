@@ -138,3 +138,9 @@ AIChatTextBlockSequence >> lastTopicLine: newLastTopicLine [
 
 	lastTopicLine := newLastTopicLine
 ]
+
+{ #category : 'Styling' }
+AIChatTextBlockSequence >> styleCodeBlocks: codeStyler [
+
+	self blocks do: [ :block | block styleCodeBlocks: codeStyler ]
+]

@@ -44,6 +44,12 @@ AIChatTextBlockText >> isTextBlock [
 	^ true
 ]
 
+{ #category : 'Styling' }
+AIChatTextBlockText >> styleCodeBlocks: codeStyler [
+
+	"No contained text blocks"
+]
+
 { #category : 'Accessing' }
 AIChatTextBlockText >> textElement [
 

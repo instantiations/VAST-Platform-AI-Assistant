@@ -91,6 +91,12 @@ AIChatTextBlockNumberedListItem >> sequenceBlock [
 	^ sequenceBlock
 ]
 
+{ #category : 'Styling' }
+AIChatTextBlockNumberedListItem >> styleCodeBlocks: codeStyler [
+
+	self sequenceBlock styleCodeBlocks: codeStyler
+]
+
 { #category : 'Accessing' }
 AIChatTextBlockNumberedListItem >> textElement [
 

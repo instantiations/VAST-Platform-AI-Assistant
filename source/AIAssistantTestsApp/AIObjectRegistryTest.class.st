@@ -95,7 +95,7 @@ AIObjectRegistryTest >> testReopenedChatPreservesNextObjectHandleCounter [
 	"Verify that saving and reopening an AIChat preserves the objectRegistry nextHandle counter,
 	 and that opening a legacy saved chat without nextObjectHandle: still works and starts at 1."
 
-	| chat handle1 handle2 storedString reopenedChat newObject newHandle |
+	| chat handle1 handle2 reopenedChat newObject newHandle |
 	chat := AIChat
 		systemInstruction: 'Test instruction'
 		model: AIChatTest testModels first
@@ -108,8 +108,7 @@ AIObjectRegistryTest >> testReopenedChatPreservesNextObjectHandleCounter [
 	self assert: handle2 equals: 2.
 	self assert: chat objectRegistry nextHandle equals: 3.
 
-	storedString := String streamContents: [ :stream | chat storeOn: stream ].
-	reopenedChat := Compiler evaluate: storedString.
+	reopenedChat := AIChat fromSavedJSON: chat savedJSON.
 
 	self assert: reopenedChat objectRegistry nextHandle equals: 3.
 	newObject := Object new.

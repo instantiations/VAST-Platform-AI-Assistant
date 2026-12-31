@@ -68,6 +68,12 @@ AIChatTextBlockThought >> sequenceBlock [
 	^ sequenceBlock
 ]
 
+{ #category : 'Styling' }
+AIChatTextBlockThought >> styleCodeBlocks: codeStyler [
+
+	"Ignored for now"
+]
+
 { #category : 'Accessing' }
 AIChatTextBlockThought >> textElement [
 
